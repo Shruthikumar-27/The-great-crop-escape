@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <title>The Great Crop Escape</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-image: linear-gradient(rgba(15, 61, 31, 0.72), rgba(15, 61, 31, 0.72)),
+            url("{{ url_for('static', filename='images/hero-bg.png') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: "Libertinus Sans", sans-serif;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+        }
+
+        header {
+            background: linear-gradient(rgba(15, 61, 31, 0.72), rgba(15, 61, 31, 0.72)),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            color: transparent;
+            font-size: 0;
+            flex-shrink: 0;
+        }
+
+        .logo-text h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 44px 36px;
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 460px;
+            animation: slideUp 0.5s ease;
+        }
+
+        .login-container h2 {
+            text-align: center;
+            color: #1e5128;
+            margin-bottom: 14px;
+            font-size: 30px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #5b695f;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d7dfd5;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.25);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.2);
+        }
+
+        .status-box {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .status-box.show {
+            display: block;
+        }
+
+        .status-box.success {
+            background: #ebf8ec;
+            color: #1e6c2e;
+            border: 1px solid #cde7d2;
+        }
+
+        .status-box.error {
+            background: #fff0f0;
+            color: #b12d2d;
+            border: 1px solid #f2caca;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .forgot-actions {
+            text-align: right;
+            margin: -8px 0 16px;
+        }
+
+        .text-btn {
+            border: none;
+            background: transparent;
+            color: #2d8a40;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .text-btn:hover {
+            color: #1e5128;
+            text-decoration: underline;
+        }
+
+        .forgot-panel {
+            display: none;
+            margin-top: 22px;
+            padding-top: 22px;
+            border-top: 1px solid #d7dfd5;
+        }
+
+        .forgot-panel.show {
+            display: block;
+        }
+
+        .forgot-panel h3 {
+            color: #1e5128;
+            margin-bottom: 8px;
+            font-size: 22px;
+        }
+
+        .forgot-panel p {
+            color: #5b695f;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .otp-section {
+            display: none;
+        }
+
+        .otp-section.show {
+            display: block;
+        }
+
+        .register-link a {
+            color: #4caf50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .register-link a:hover {
+            color: #1e5128;
+        }
+
+        .home-btn {
+            display: block;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4caf50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .home-btn:hover {
+            color: #1e5128;
+        }
+
+        footer {
+            background: linear-gradient(rgba(15, 61, 31, 0.76), rgba(15, 61, 31, 0.76)),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo-section">
+            <div class="logo-img"></div>
+            <div class="logo-text">
+                <h1 id="logoTitle">THE GREAT CROP ESCAPE</h1>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="login-container">
+            <a href="/" class="home-btn" id="homeBtn">← Home</a>
+
+            <h2 id="loginTitle">Sign In</h2>
+            <p class="login-subtitle">Sign in to your farming workspace using your email and password.</p>
+
+            <div class="status-box" id="statusBox"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+                <div class="form-group">
+                    <label id="emailLabel">Email Address</label>
+                    <input type="email" id="email" name="login_email" placeholder="Enter your email" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="passwordLabel">Password</label>
+                    <input type="password" id="password" name="login_password" placeholder="Enter your password" autocomplete="new-password" required>
+                </div>
+
+                <div class="forgot-actions">
+                    <button type="button" class="text-btn" onclick="showForgotPanel()">Forgot Password?</button>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">Sign In</button>
+            </form>
+
+            <div class="forgot-panel" id="forgotPanel">
+                <h3>Forgot Password</h3>
+                <p>Enter your registered email address. We will send an OTP for verification.</p>
+
+                <div class="form-group">
+                    <label for="forgotEmail">Registered Email Address</label>
+                    <input type="email" id="forgotEmail" placeholder="Enter your registered email" autocomplete="off" autocapitalize="none" spellcheck="false">
+                </div>
+
+                <button type="button" class="login-btn" id="sendOtpBtn" onclick="sendForgotOtp()">Send OTP</button>
+
+                <div class="otp-section" id="otpSection">
+                    <div class="form-group" style="margin-top: 18px;">
+                        <label for="forgotOtp">Enter OTP</label>
+                        <input type="text" id="forgotOtp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code">
+                    </div>
+                    <button type="button" class="login-btn" id="verifyOtpBtn" onclick="verifyForgotOtp()">Verify OTP</button>
+                </div>
+            </div>
+
+            <div class="register-link">
+                <span id="noAccountText">Don't have an account? </span>
+                <a href="/register" id="registerLinkText">Register Now</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p id="footerText">© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.reset();
+            }
+        });
+
+        function showStatus(message, type = 'success') {
+            const statusBox = document.getElementById('statusBox');
+            statusBox.textContent = message;
+            statusBox.className = `status-box show ${type}`;
+        }
+
+        function showForgotPanel() {
+            const panel = document.getElementById('forgotPanel');
+            const forgotEmail = document.getElementById('forgotEmail');
+            const loginEmail = document.getElementById('email');
+            panel.classList.add('show');
+            if (loginEmail.value && !forgotEmail.value) {
+                forgotEmail.value = loginEmail.value;
+            }
+            forgotEmail.focus();
+        }
+
+        function setButtonLoading(buttonId, isLoading, loadingText, defaultText) {
+            const button = document.getElementById(buttonId);
+            button.disabled = isLoading;
+            button.textContent = isLoading ? loadingText : defaultText;
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const formData = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showStatus('Login successful! Redirecting...', 'success');
+                    window.location.href = '/home';
+                } else {
+                    showStatus(result.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showStatus('Login failed. Please try again.', 'error');
+                console.error(error);
+            }
+        }
+
+        async function sendForgotOtp() {
+            const email = document.getElementById('forgotEmail').value.trim();
+            if (!email) {
+                showStatus('Please enter your registered email address.', 'error');
+                return;
+            }
+
+            setButtonLoading('sendOtpBtn', true, 'Sending OTP...', 'Send OTP');
+
+            try {
+                const response = await fetch('/api/forgot-password/send-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showStatus(result.message || 'OTP sent to your registered email address.', 'success');
+                    document.getElementById('otpSection').classList.add('show');
+                    document.getElementById('forgotOtp').focus();
+                } else {
+                    showStatus(result.error || 'Unable to send OTP. Please try again later.', 'error');
+                }
+            } catch (error) {
+                showStatus('Unable to send OTP. Please try again later.', 'error');
+                console.error(error);
+            } finally {
+                setButtonLoading('sendOtpBtn', false, 'Sending OTP...', 'Send OTP');
+            }
+        }
+
+        async function verifyForgotOtp() {
+            const otp = document.getElementById('forgotOtp').value.trim();
+            if (!otp) {
+                showStatus('Please enter the OTP.', 'error');
+                return;
+            }
+
+            setButtonLoading('verifyOtpBtn', true, 'Verifying...', 'Verify OTP');
+
+            try {
+                const response = await fetch('/api/forgot-password/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ otp })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showStatus('OTP verified successfully! Redirecting...', 'success');
+                    window.location.href = result.redirect || '/home';
+                } else {
+                    showStatus(result.error || 'Invalid OTP. Please try again later.', 'error');
+                }
+            } catch (error) {
+                showStatus('Invalid OTP. Please try again later.', 'error');
+                console.error(error);
+            } finally {
+                setButtonLoading('verifyOtpBtn', false, 'Verifying...', 'Verify OTP');
+            }
+        }
+    </script>
+</body>
+
+</html>

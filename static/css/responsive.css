@@ -1,0 +1,379 @@
+/* ============================================ */
+
+
+/* TABLET STYLES (768px - 1023px) */
+
+
+/* ============================================ */
+
+@media (max-width: 1023px) {
+    .sidebar {
+        width: 220px;
+    }
+    .main-content {
+        margin-left: 220px;
+    }
+    .features-grid,
+    .schemes-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    table {
+        font-size: 12px;
+    }
+    table th,
+    table td {
+        padding: 8px;
+    }
+}
+
+
+/* ============================================ */
+
+
+/* MOBILE STYLES (Below 768px) */
+
+
+/* ============================================ */
+
+@media (max-width: 767px) {
+    .menu-toggle {
+        display: flex !important;
+    }
+    .sidebar {
+        position: fixed;
+        transform: translateX(-100%);
+        width: 100%;
+        max-width: 280px;
+        height: 100vh;
+        z-index: 101;
+        transition: transform 0.3s ease;
+    }
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    .sidebar-overlay {
+        display: none !important;
+    }
+    .sidebar-overlay.active {
+        display: block !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 15px !important;
+    }
+    /* HEADER */
+    .main-header {
+        padding: 10px 12px;
+    }
+    .logo-text h1 {
+        font-size: 1.25rem;
+    }
+    .logout-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+    /* TYPOGRAPHY */
+    h1 {
+        font-size: 1.5rem;
+    }
+    h2 {
+        font-size: 1.3rem;
+    }
+    h3 {
+        font-size: 1.1rem;
+    }
+    h4 {
+        font-size: 1rem;
+    }
+    /* BUTTONS */
+    .btn {
+        padding: 10px 20px;
+        font-size: 13px;
+        width: 100%;
+    }
+    .hero-buttons {
+        flex-direction: column;
+    }
+    .hero-buttons .btn {
+        width: 100%;
+    }
+    /* FORMS */
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+        /* Prevents zoom on iOS */
+    }
+    /* GRIDS */
+    .features-grid,
+    .schemes-grid,
+    .crops-container,
+    .filters,
+    .update-form {
+        grid-template-columns: 1fr !important;
+    }
+    .charts-section {
+        grid-template-columns: 1fr !important;
+    }
+    /* CARDS */
+    .crop-card,
+    .feature-card,
+    .scheme-card,
+    .card {
+        padding: 15px !important;
+    }
+    .crop-card h3 {
+        font-size: 16px;
+    }
+    /* MODALS */
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+    }
+    /* CHAT */
+    .chat-container {
+        height: 400px;
+        max-width: 100%;
+    }
+    .message {
+        max-width: 90%;
+        font-size: 13px;
+    }
+    .chat-input-section {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .chat-input-section input,
+    .send-btn {
+        width: 100%;
+    }
+    /* TABLES */
+    .table-container {
+        overflow-x: auto;
+    }
+    table {
+        font-size: 11px;
+        min-width: 400px;
+    }
+    table th,
+    table td {
+        padding: 6px;
+    }
+    /* SLIDESHOW */
+    .slideshow {
+        height: 250px;
+    }
+    .slide-content h3 {
+        font-size: 16px;
+    }
+    /* INFO SECTIONS */
+    .time-info,
+    .weather-display,
+    .recommendation {
+        padding: 15px;
+    }
+    .weather-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .weather-icon {
+        font-size: 40px;
+    }
+    /* FOOTER */
+    .main-footer {
+        padding: 15px;
+    }
+    .main-footer p {
+        font-size: 12px;
+    }
+    /* SEARCH SECTION */
+    .search-section {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .search-section input,
+    .search-section button {
+        width: 100%;
+    }
+    /* HERO */
+    .hero {
+        padding: 30px 15px;
+        min-height: 60vh;
+    }
+    .hero-content h2 {
+        font-size: 24px;
+    }
+    .hero-content p {
+        font-size: 14px;
+    }
+}
+
+
+/* ============================================ */
+
+
+/* SMALL MOBILE (Below 480px) */
+
+
+/* ============================================ */
+
+@media (max-width: 480px) {
+    .main-header {
+        padding: 8px 10px;
+    }
+    .logo-img {
+        width: 42px;
+        height: 42px;
+    }
+    .logo-text h1 {
+        font-size: 1rem;
+    }
+    .header-controls {
+        gap: 5px;
+    }
+    h1 {
+        font-size: 1.3rem;
+    }
+    h2 {
+        font-size: 1.1rem;
+    }
+    h3 {
+        font-size: 0.95rem;
+    }
+    /* BUTTONS */
+    .btn {
+        padding: 8px 15px;
+        font-size: 12px;
+    }
+    /* SPACING */
+    .p-2,
+    .p-3 {
+        padding: 10px !important;
+    }
+    .m-2,
+    .m-3 {
+        margin: 10px !important;
+    }
+    /* CARDS */
+    .card,
+    .crop-card {
+        padding: 12px !important;
+    }
+    /* CHAT */
+    .chat-container {
+        height: 300px;
+    }
+    /* MODAL */
+    .modal-content {
+        width: 98%;
+        padding: 15px;
+    }
+    .main-content {
+        padding: 10px !important;
+    }
+}
+
+
+/* ============================================ */
+
+
+/* LANDSCAPE ORIENTATION */
+
+
+/* ============================================ */
+
+@media (max-height: 600px) {
+    .header-left {
+        gap: 5px;
+    }
+    .logo-text h1 {
+        font-size: 14px;
+    }
+    .chat-container,
+    .slideshow {
+        height: auto;
+        max-height: 70vh;
+    }
+}
+
+
+/* ============================================ */
+
+
+/* PRINT STYLES */
+
+
+/* ============================================ */
+
+@media print {
+    .main-header,
+    .main-footer,
+    .sidebar,
+    .header-controls,
+    .menu-toggle,
+    .btn,
+    .search-section,
+    .filter-btn {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 0;
+        width: 100%;
+    }
+    table,
+    .card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    body {
+        background: white;
+    }
+}
+
+
+/* ============================================ */
+
+
+/* ACCESSIBILITY */
+
+
+/* ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+     :root {
+        --light-color: #2a2a2a;
+        --white: #1e1e1e;
+        --text-color: #e0e0e0;
+        --border-color: #444;
+    }
+    body {
+        background-color: var(--light-color);
+        color: var(--text-color);
+    }
+    input,
+    select,
+    textarea {
+        background: #333;
+        color: #e0e0e0;
+        border-color: #555;
+    }
+    .card,
+    table,
+    .modal-content {
+        background: #222;
+        color: #e0e0e0;
+    }
+    table th {
+        background: linear-gradient(135deg, #1a3a1a 0%, #2d6a2d 100%);
+    }
+}

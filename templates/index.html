@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(rgba(15, 61, 31, 0.72), rgba(15, 61, 31, 0.72)),
+            url("{{ url_for('static', filename='images/hero-bg.png') }}") center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+            font-family: "Libertinus Sans", sans-serif;
+        }
+        /* HEADER */
+        
+        header {
+            background: linear-gradient(rgba(15, 61, 31, 0.72),
+            rgba(15, 61, 31, 0.72)),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-img {
+            width: 56px;
+            height: 56px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            color: transparent;
+            font-size: 0;
+            flex-shrink: 0;
+        }
+        
+        .logo-text h1 {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .logo-text p {
+            font-size: 12px;
+            color: #dcefdc;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .lang-btn {
+            display: none;
+        }
+        /* HERO SECTION */
+        
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            flex: 1;
+            background: linear-gradient(rgba(15,
+            61,
+            31,
+            0.72),
+            rgba(15,
+            61,
+            31,
+            0.72)),
+            url("{{ url_for('static', filename='images/hero-bg.png') }}") center/cover no-repeat;
+        }
+        
+        #heroTitle {
+            color: white;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            animation: slideInUp 0.8s ease;
+        }
+        
+        .hero-content h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hero-content p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: white;
+            color: #1e5128;
+        }
+        
+        .btn-primary:hover {
+            background: #a8d5a8;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background: #4caf50;
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .btn-secondary:hover {
+            background: white;
+            color: #1e5128;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        /* FEATURES SECTION */
+        
+        .features {
+            padding: 80px 40px;
+            background: white;
+        }
+        
+        .features h3 {
+            text-align: center;
+            font-size: 36px;
+            color: #1e5128;
+            margin-bottom: 50px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .feature-card {
+            background: #f5f5f5;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            transition: 0.3s;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        .feature-card:hover {
+            background: #e8f5e9;
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #1e5128;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        
+        .feature-card p {
+            color: #555;
+            line-height: 1.6;
+        }
+        /* ANIMATIONS */
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* FOOTER */
+        
+        footer {
+            background: linear-gradient(rgba(15,
+            61,
+            31,
+            0.76),
+            rgba(15,
+            61,
+            31,
+            0.76)),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        footer p {
+            margin: 5px 0;
+            color: white;
+        }
+        /* RESPONSIVE */
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .hero-content h2 {
+                font-size: 32px;
+            }
+            .hero-content p {
+                font-size: 16px;
+            }
+            .hero-buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+            .features,
+            .schemes {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="logo-section">
+            <div class="logo-img"></div>
+            <div class="logo-text">
+                <h1 id="logoTitle">THE GREAT CROP ESCAPE</h1>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2 id="heroTitle">Welcome to The Great Crop Escape</h2>
+            <p id="heroSubtitle">"From Seedling to Success: Empowering the Journey of Every Yield."Every healthy crop has a story of survival and growth. We provide the real-time weather insights, variety data, and market pricing you need to ensure your harvest doesn't just
+                grow—it thrives and reaches the marketplace as a 'Great Crop.'</p>
+
+            <div class="hero-buttons">
+                <a href="/register" class="btn btn-primary" id="getStartedBtn">Get Started</a>
+                <a href="/login" class="btn btn-secondary" id="signInBtn">Sign In</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="features">
+        <h3 id="featuresTitle">✨ Key Features</h3>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h4 id="feature1Title">Farm Dashboard</h4>
+                <p id="feature1Text">Manage and track all your crops in one place with detailed analytics</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🌿</div>
+                <h4 id="feature2Title">Crop Variety Info</h4>
+                <p id="feature2Text">Get recommendations based on soil type, season, and location</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🌦️</div>
+                <h4 id="feature3Title">Real-time Weather</h4>
+                <p id="feature3Text">Live weather data and AI crop recommendations for your region</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h4 id="feature4Title">Market Prices</h4>
+                <p id="feature4Text">Check current crop prices in your local markets</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h4 id="feature5Title">Cost Tracking</h4>
+                <p id="feature5Text">Track expenses week-by-week and calculate total production cost</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h4 id="feature6Title">AI Assistant</h4>
+                <p id="feature6Text">Ask questions about farming, get instant expert advice</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <p id="footerText">© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+</body>
+
+</html>

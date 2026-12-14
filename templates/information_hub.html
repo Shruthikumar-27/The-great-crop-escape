@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Information Hub | The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html,
+        body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: linear-gradient(rgba(243, 248, 240, 0.92), rgba(243, 248, 240, 0.88)),
+            url("{{ url_for('static', filename='soil_image/tamilnadu_soil.png') }}") center/cover fixed;
+            color: #173420;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+        }
+        
+        header {
+            background: linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-left,
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            color: transparent;
+            font-size: 0;
+            flex-shrink: 0;
+        }
+        
+        .logo-section h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+        
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: white;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+        }
+        
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #a00;
+            border: 1px solid white;
+            transform: scale(1.08);
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            width: 100%;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            transition: 0.3s;
+        }
+        
+        .sidebar li:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            list-style: none;
+        }
+        
+        .nav-group-label::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-submenu {
+            list-style: none;
+            padding: 0 0 10px;
+        }
+        
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+        }
+        
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 36px;
+            width: calc(100vw - 250px);
+            max-width: calc(100vw - 250px);
+        }
+        
+        .hub-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.7fr);
+            gap: 22px;
+            align-items: center;
+            background: linear-gradient(135deg,
+            rgba(15,
+            61,
+            31,
+            0.94),
+            rgba(67,
+            132,
+            48,
+            0.83)),
+            url("{{ url_for('static', filename='images/green-agricultural-plots.jpg') }}") center/cover no-repeat;
+            color: white;
+            padding: 32px;
+            border-radius: 22px;
+            margin-bottom: 26px;
+            box-shadow: 0 18px 35px rgba(25, 74, 39, 0.18);
+        }
+        
+        .hub-hero h2 {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+        
+        .hub-hero p {
+            line-height: 1.65;
+            max-width: 780px;
+        }
+        
+        .hub-search-panel {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #dce9d9;
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 12px 26px rgba(21, 56, 32, 0.1);
+            display: grid;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+        
+        .hub-search-panel label {
+            color: #1e5128;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        
+        .hub-search-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+        
+        .hub-search-row input {
+            width: 100%;
+            border: 1px solid #cfe3cf;
+            border-radius: 12px;
+            padding: 13px 14px;
+            color: #173420;
+            background: white;
+            font: inherit;
+        }
+        
+        .hub-search-row button {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 18px;
+            background: #1e5128;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .search-meta,
+        .hub-search-empty {
+            color: #31523a;
+            font-weight: 700;
+        }
+        
+        .hub-search-empty {
+            display: none;
+            padding: 16px;
+            border-radius: 14px;
+            background: white;
+            border: 1px solid #dce9d9;
+            margin-bottom: 18px;
+        }
+        
+        .hub-section {
+            margin-bottom: 34px;
+        }
+        
+        .section-heading {
+            margin-bottom: 18px;
+        }
+        
+        .section-heading h2 {
+            color: #1e5128;
+            font-size: 30px;
+            margin-bottom: 6px;
+        }
+        
+        .section-heading p {
+            color: #35563d;
+            line-height: 1.55;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+        }
+        
+        .hub-card,
+        .scheme-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(21, 56, 32, 0.1);
+            border: 1px solid rgba(30, 81, 40, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-visual {
+            min-height: 215px;
+            overflow: hidden;
+            background: #dce9dd;
+            position: relative;
+        }
+        
+        .card-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .card-tag {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            background: rgba(16, 44, 24, 0.82);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .card-copy {
+            padding: 22px;
+            display: grid;
+            gap: 14px;
+        }
+        
+        .card-copy h3 {
+            font-size: 26px;
+            color: #1c4c26;
+            font-weight: 700;
+        }
+        
+        .info-block {
+            background: #f6fbf6;
+            border: 1px solid #e1efe2;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+        
+        .info-block h4 {
+            color: #1e5128;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .info-block p,
+        .info-block li {
+            color: #35563d;
+            line-height: 1.6;
+        }
+        
+        .info-block ul {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+        
+        .scheme-card {
+            padding: 24px;
+            gap: 12px;
+            border-top: 5px solid #2e7d32;
+        }
+        
+        .scheme-card h3 {
+            color: #2e7d32;
+            font-size: 22px;
+        }
+        
+        .scheme-card p {
+            color: #555;
+            line-height: 1.6;
+            flex: 1;
+        }
+        
+        .scheme-card a {
+            display: inline-flex;
+            width: max-content;
+            text-decoration: none;
+            background: #2e7d32;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-weight: 700;
+        }
+        
+        .scheme-card a:hover {
+            background: #1b5e20;
+        }
+        
+        footer {
+            background: linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        
+        @media (max-width: 900px) {
+            .hub-hero {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                padding: 20px;
+                width: calc(100vw - 200px);
+                max-width: calc(100vw - 200px);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .sidebar-close {
+                display: block;
+            }
+            .sidebar-overlay {
+                inset: 84px 0 0 0;
+            }
+            .content {
+                margin-left: 0;
+                padding: 16px;
+                width: 100%;
+                max-width: 100%;
+            }
+            header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .logo-section h1 {
+                font-size: 20px;
+                line-height: 1.05;
+            }
+            .hub-search-row {
+                grid-template-columns: 1fr;
+            }
+            .hub-hero h2 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">&#9776;</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div>
+                    <h1>THE GREAT CROP ESCAPE</h1>
+                </div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+        <main class="content">
+            <section class="hub-hero">
+                <div>
+                    <h2>Tamil Nadu Farming Information Hub</h2>
+                    <p>Explore practical agriculture references for government schemes, irrigation systems, soil types, and crop seasons in one searchable workspace.</p>
+                </div>
+            </section>
+
+            <section class="hub-search-panel" aria-label="Search information hub">
+                <label for="hubSearch">Search Information Hub</label>
+                <div class="hub-search-row">
+                    <input type="search" id="hubSearch" placeholder="Search scheme, irrigation, soil, season, crop, district, subsidy...">
+                    <button type="button" id="clearHubSearch">Clear</button>
+                </div>
+                <div class="search-meta" id="searchMeta">Showing all information cards.</div>
+            </section>
+            <div class="hub-search-empty" id="hubSearchEmpty">No information matched your search.</div>
+
+            <section class="hub-section" data-section>
+                <div class="section-heading">
+                    <h2>Government Schemes</h2>
+                    <p>Useful storage, marketing, irrigation, and farm infrastructure schemes for farmers.</p>
+                </div>
+                <div class="card-grid">
+                    <article class="scheme-card searchable-card">
+                        <h3>TNWC</h3>
+                        <p>Government warehouses for storing paddy, grains, seeds, and fertilizers.</p>
+                        <a href="https://www.tnwc.in" target="_blank">View Scheme</a>
+                    </article>
+                    <article class="scheme-card searchable-card">
+                        <h3>Uzhavar Sandhai</h3>
+                        <p>Storage and direct marketing support for vegetables and fruits.</p>
+                        <a href="https://www.tnagrisnet.tn.gov.in" target="_blank">View Scheme</a>
+                    </article>
+                    <article class="scheme-card searchable-card">
+                        <h3>Agriculture Infrastructure Fund</h3>
+                        <p>Subsidized loans for warehouses, cold storage units, and post-harvest infrastructure.</p>
+                        <a href="https://agriinfra.dac.gov.in" target="_blank">View Scheme</a>
+                    </article>
+                    <article class="scheme-card searchable-card">
+                        <h3>PMKSY</h3>
+                        <p>Provides irrigation facilities and improves water use efficiency for farms.</p>
+                        <a href="https://pmksy.gov.in" target="_blank">View Scheme</a>
+                    </article>
+                    <article class="scheme-card searchable-card">
+                        <h3>Micro Irrigation Scheme</h3>
+                        <p>Subsidy support for drip and sprinkler irrigation systems.</p>
+                        <a href="https://www.tnhorticulture.tn.gov.in" target="_blank">View Scheme</a>
+                    </article>
+                    <article class="scheme-card searchable-card">
+                        <h3>Solar Pump Set Scheme</h3>
+                        <p>Subsidized solar-powered pumps for irrigation purposes.</p>
+                        <a href="https://pmkusum.mnre.gov.in" target="_blank">View Scheme</a>
+                    </article>
+                </div>
+            </section>
+
+            <section class="hub-section" data-section>
+                <div class="section-heading">
+                    <h2>Irrigation Systems</h2>
+                    <p>Cards built from the Tamil Nadu irrigation systems dataset.</p>
+                </div>
+                <div class="card-grid">
+                    {% for card in irrigation_cards %}
+                    <article class="hub-card searchable-card">
+                        <div class="card-visual">
+                            <img src="{{ url_for('static', filename=card.image) }}" alt="{{ card.title }} image" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/smart-farming.jpg') }}';">
+                            <span class="card-tag">IRRIGATION IMAGE</span>
+                        </div>
+                        <div class="card-copy">
+                            <h3>{{ card.title }}</h3>
+                            <div class="info-block">
+                                <h4>Advantages</h4>
+                                <p>{{ card.advantages }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Mostly Used Crops</h4>
+                                <p>{{ card.crops }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Why It Is Used</h4>
+                                <p>{{ card.why }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Water Saving Level</h4>
+                                <p>{{ card.water_saving }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Suitable Soil Type</h4>
+                                <p>{{ card.soil }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Subsidy and Maintenance</h4>
+                                <p>Subsidy: {{ card.subsidy }}. Maintenance: {{ card.maintenance }}.</p>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="hub-section" data-section>
+                <div class="section-heading">
+                    <h2>Soil Types</h2>
+                    <p>Soil cards show texture image, benefits, suitable crops, water requirement, and districts.</p>
+                </div>
+                <div class="card-grid">
+                    {% for card in soil_cards %}
+                    <article class="hub-card searchable-card">
+                        <div class="card-visual">
+                            <img src="{{ url_for('static', filename=card.image) }}" alt="{{ card.title }} texture">
+                            <span class="card-tag">{{ card.tag }}</span>
+                        </div>
+                        <div class="card-copy">
+                            <h3>{{ card.title }}</h3>
+                            <div class="info-block">
+                                <h4>Advantages</h4>
+                                <ul>
+                                    {% for advantage in card.advantages %}
+                                    <li>- {{ advantage }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="info-block">
+                                <h4>Suitable Crops</h4>
+                                <p>{{ card.crops }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Water Requirement</h4>
+                                <p>{{ card.water }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Found In</h4>
+                                <ul>
+                                    {% for place in card.found_in %}
+                                    <li>- {{ place }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="hub-section" data-section>
+                <div class="section-heading">
+                    <h2>Crop Seasons</h2>
+                    <p>Cards built from the Tamil Nadu crop seasons dataset.</p>
+                </div>
+                <div class="card-grid">
+                    {% for card in season_cards %}
+                    <article class="hub-card searchable-card">
+                        <div class="card-visual">
+                            <img src="{{ url_for('static', filename=card.image) }}" alt="{{ card.title }} season image" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/rice-paddy.webp') }}';">
+                            <span class="card-tag">SEASON IMAGE</span>
+                        </div>
+                        <div class="card-copy">
+                            <h3>{{ card.title }}</h3>
+                            <div class="info-block">
+                                <h4>When the Season Comes</h4>
+                                <p>{{ card.period }}</p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Major Crops Grown</h4>
+                                <p>{{ card.crops }}</p>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p>Empowering farmers with smart technology</p>
+        <p>Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+
+        const hubSearch = document.getElementById('hubSearch');
+        const clearHubSearch = document.getElementById('clearHubSearch');
+        const hubSearchEmpty = document.getElementById('hubSearchEmpty');
+        const searchMeta = document.getElementById('searchMeta');
+        const searchableCards = Array.from(document.querySelectorAll('.searchable-card'));
+        const sections = Array.from(document.querySelectorAll('[data-section]'));
+
+        function normalizeSearchText(value) {
+            return (value || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function filterInformationHub() {
+            const query = normalizeSearchText(hubSearch.value);
+            let visibleCount = 0;
+
+            searchableCards.forEach(card => {
+                const cardText = normalizeSearchText(card.textContent);
+                const isVisible = !query || cardText.includes(query);
+                card.style.display = isVisible ? '' : 'none';
+                if (isVisible) visibleCount += 1;
+            });
+
+            sections.forEach(section => {
+                const visibleCards = section.querySelectorAll('.searchable-card:not([style*="display: none"])').length;
+                section.style.display = visibleCards ? '' : 'none';
+            });
+
+            hubSearchEmpty.style.display = visibleCount ? 'none' : 'block';
+            searchMeta.textContent = query ?
+                `Showing ${visibleCount} matching card${visibleCount === 1 ? '' : 's'}.` :
+                'Showing all information cards.';
+        }
+
+        hubSearch.addEventListener('input', filterInformationHub);
+        clearHubSearch.addEventListener('click', () => {
+            hubSearch.value = '';
+            filterInformationHub();
+            hubSearch.focus();
+        });
+    </script>
+</body>
+
+</html>

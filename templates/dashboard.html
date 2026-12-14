@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+            overflow-x: hidden;
+            background: linear-gradient(rgba(244, 249, 242, 0.863), rgba(244, 249, 242, 0.782)),
+            url("{{ url_for('static', filename='images/smart-farming.jpg') }}") center/cover fixed;
+        }
+        /* HEADER */
+        
+        header {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+            color: transparent;
+            font-size: 0;
+        }
+        
+        .logo-text h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+        
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: white;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(6px);
+        }
+        
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        
+        .user-badge-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .lang-btn {
+            display: none;
+        }
+        
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            /* IMPORTANT */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #a00;
+            border: 1px solid white;
+            transform: scale(1.1);
+            /* THIS makes it bigger */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        /* MAIN CONTAINER */
+        
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            flex: 1;
+        }
+        /* SIDEBAR */
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar ul li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+        
+        .sidebar ul li:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+        
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .nav-group:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            list-style: none;
+        }
+        
+        .nav-group-label::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-group[open] .nav-group-label {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        
+        .nav-submenu {
+            list-style: none;
+            padding: 0 0 10px;
+        }
+        
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+            transition: 0.3s;
+        }
+        
+        .nav-submenu li:hover {
+            padding-left: 62px;
+        }
+        
+        .nav-submenu a {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+        /* CONTENT */
+        
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 40px;
+        }
+        
+        .content h2 {
+            color: #1e5128;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        
+        .dashboard-hero {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 22px;
+            background: linear-gradient(135deg,
+            rgba(15,
+            61,
+            31,
+            0.92),
+            rgba(76,
+            175,
+            80,
+            0.78)),
+            url("{{ url_for('static', filename='images/smart-farming.jpg') }}") center/cover no-repeat;
+            color: white;
+            border-radius: 22px;
+            padding: 30px;
+            margin-bottom: 26px;
+            box-shadow: 0 18px 35px rgba(15, 61, 31, 0.18);
+        }
+        
+        .dashboard-hero h2,
+        .dashboard-hero p,
+        .dashboard-hero strong {
+            color: white;
+        }
+        
+        .dashboard-hero h2 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+        
+        .dashboard-hero p {
+            max-width: 640px;
+            margin-bottom: 20px;
+            opacity: 0.94;
+        }
+        
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .hero-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.3s;
+        }
+        
+        .hero-link:hover {
+            transform: scale(1.1);
+        }
+        
+        .hero-side {
+            display: grid;
+            gap: 14px;
+            align-content: center;
+        }
+        
+        .hero-side-card {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 18px;
+        }
+        
+        .hero-side-card span {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.84;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 24px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            padding: 28px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(46, 105, 56, 0.08);
+        }
+        
+        .dashboard-header-copy {
+            display: grid;
+            gap: 10px;
+            max-width: 760px;
+        }
+        
+        .dashboard-header-copy h2 {
+            margin: 0;
+            font-size: 28px;
+            color: #123f1f;
+        }
+        
+        .dashboard-header-copy p {
+            margin: 0;
+            color: #5a6f60;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        
+        .dashboard-highlights {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .dashboard-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: #f3f8f2;
+            border: 1px solid #d9e8d8;
+            color: #1f5a2a;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .dashboard-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+        
+        .hero-actions .add-crop-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hero-actions .add-crop-btn:hover {
+            transform: scale(1.08);
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.34);
+            box-shadow: 0 10px 24px rgba(7, 37, 15, 0.18);
+        }
+        
+        #addCropBtn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+        }
+        
+        #addCropBtn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+            box-shadow: 0 10px 24px rgba(30, 81, 40, 0.28);
+        }
+        
+        .header-quick-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            border: 1px solid #d4e4d3;
+            text-decoration: none;
+            color: #1e5128;
+            background: #f8fbf7;
+            font-weight: 700;
+        }
+        
+        .add-crop-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+        }
+        /* CROP CARD */
+        
+        .crops-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        
+        .crop-card {
+            display: grid;
+            grid-template-columns: minmax(260px, 0.95fr) minmax(360px, 1.25fr);
+            gap: 16px;
+            align-items: start;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 246, 0.98));
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid #deebdc;
+            box-shadow: 0 10px 24px rgba(20, 64, 32, 0.08);
+            animation: slideInUp 0.5s ease;
+        }
+
+        .crop-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .crop-primary {
+            display: grid;
+            gap: 12px;
+        }
+
+        .crop-secondary,
+        .crop-bottom,
+        .crop-bottom-left,
+        .crop-bottom-right {
+            display: grid;
+            gap: 14px;
+        }
+
+        .crop-bottom {
+            grid-column: 1 / -1;
+            grid-template-columns: minmax(320px, 0.95fr) minmax(420px, 1.25fr);
+            align-items: start;
+        }
+        
+        .crop-card h3 {
+            color: #1e5128;
+            margin: 0;
+            font-size: 20px;
+            line-height: 1.2;
+        }
+
+        .crop-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #e9f5e6;
+            color: #1d5a2a;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .crop-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        
+        .crop-info {
+            margin: 0;
+            color: #48604e;
+            line-height: 1.45;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e3ece0;
+            font-size: 13px;
+        }
+        
+        .crop-info strong {
+            color: #1e5128;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        /* WEEKLY UPDATE FORM */
+        
+        .weekly-update-section {
+            background: #f9f9f9;
+            padding: 16px;
+            border-radius: 14px;
+            margin: 0;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .weekly-update-section h4 {
+            color: #1e5128;
+            margin-bottom: 15px;
+        }
+        
+        .update-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .update-form input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .update-form input:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        
+        .update-form button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .update-form button:hover {
+            background: #1e5128;
+        }
+
+        .helper-text {
+            color: #5c6e61;
+            font-size: 13px;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .recommendation-box {
+            margin: 14px 0 6px;
+            padding: 14px;
+            border-radius: 14px;
+            background: #f6faf4;
+            border: 1px solid #dce9d9;
+        }
+
+        .recommendation-box h4 {
+            margin-bottom: 10px;
+            color: #1e5128;
+            font-size: 15px;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            flex-wrap: wrap;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #e0eadc;
+        }
+
+        .recommendation-item span {
+            display: inline;
+            color: #6a7b6d;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .recommendation-item span::after {
+            content: " -";
+        }
+
+        .recommendation-item strong {
+            color: #184423;
+            font-size: 13px;
+            line-height: 1.4;
+            min-width: 0;
+        }
+        /* TABLE */
+        
+        .updates-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0;
+        }
+        
+        .updates-table th {
+            background: #1e5128;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .updates-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+            background: white;
+        }
+        
+        .updates-table tr:nth-child(even) {
+            background: #f0f0f0;
+        }
+        
+        .crop-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 0;
+        }
+
+        .updates-history {
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid #deebdc;
+            box-shadow: 0 6px 18px rgba(20, 64, 32, 0.06);
+            overflow-x: auto;
+        }
+
+        .updates-history h4 {
+            color: #1e5128;
+            margin-bottom: 14px;
+            font-size: 18px;
+        }
+        
+        .delete-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .delete-btn:hover {
+            background: #a00;
+        }
+        
+        .cost-summary {
+            background: linear-gradient(135deg, #4caf50 0%, #1e5128 100%);
+            color: white;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin: 0;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        /* MODAL */
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .modal-content h3 {
+            color: #1e5128;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+        
+        .modal-buttons button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .btn-submit {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            background: #1e5128;
+        }
+        
+        .btn-cancel {
+            background: #ddd;
+            color: #333;
+        }
+        
+        .btn-cancel:hover {
+            background: #999;
+        }
+        /* FOOTER */
+        
+        footer {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                padding: 20px;
+            }
+            .dashboard-hero {
+                grid-template-columns: 1fr;
+                padding: 24px;
+            }
+            .crops-container {
+                grid-template-columns: 1fr;
+            }
+            .crop-card {
+                grid-template-columns: 1fr;
+            }
+            .crop-bottom {
+                grid-template-columns: 1fr;
+            }
+            .crop-info-grid,
+            .recommendation-grid {
+                grid-template-columns: 1fr;
+            }
+            .update-form {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-header-actions {
+                width: 100%;
+                margin-left: 0;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                inset: 84px 0 0 0;
+            }
+            .sidebar-close {
+                display: block;
+            }
+            .content {
+                margin-left: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+            header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .header-left,
+            .logo-section,
+            .logo-text {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+            .logo-section>div:last-child {
+                min-width: 0;
+            }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .logo-text h1 {
+                font-size: 20px;
+                line-height: 1.05;
+                word-break: break-word;
+            }
+            .header-controls {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .user-badge {
+                max-width: 100px;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .menu-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+            .dashboard-hero h2 {
+                font-size: 28px;
+            }
+            .modal-content {
+                width: 95%;
+            }
+        }
+        
+        @media (max-width: 420px) {
+            .logo-text h1 {
+                font-size: 18px;
+            }
+            .user-badge {
+                max-width: 82px;
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+            .logout-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div class="logo-text">
+                    <h1 id="logoTitle">THE GREAT CROP ESCAPE</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span>
+            <a href="/logout" class="logout-btn" id="logoutBtn">Logout</a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="main-container">
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group" open>
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+            <section class="dashboard-hero">
+                <div>
+
+                    <h2>Track every crop from seeding to harvest</h2>
+                    <p>Use your dashboard to organize crop records, save weekly updates, monitor total costs, and keep your farm decisions in one clear workflow.</p>
+                    <div class="hero-actions">
+                        <button class="add-crop-btn" onclick="openAddCropModal()" id="heroAddCropBtn">Add Crop</button>
+                        <a href="/crop-variety" class="hero-link">Crop Variety</a>
+                    </div>
+                </div>
+
+                <div class="hero-side">
+                    <div class="hero-side-card">
+                        <span>Records</span>
+                        <strong>Store crop variety, soil, seeding date, and expected yield.</strong>
+                    </div>
+                    <div class="hero-side-card">
+                        <span>Weekly Follow-Up</span>
+                        <strong>Log plant growth, leaf color, and cost changes as the season moves.</strong>
+                    </div>
+                </div>
+            </section>
+
+            <div class="dashboard-header">
+                <div class="dashboard-header-copy">
+                    <h2 id="dashboardTitle">Crop Details</h2>
+                    <p>Keep all your crop records together, review updates faster, and move from planning to follow-up without leaving this section.</p>
+                    <div class="dashboard-highlights">
+                        <span class="dashboard-pill">Crop Records</span>
+                        <span class="dashboard-pill">Weekly Updates</span>
+                        <span class="dashboard-pill">Cost Tracking</span>
+                    </div>
+                </div>
+                <button class="add-crop-btn" onclick="openAddCropModal()" id="addCropBtn">➕ Add Crop</button>
+            </div>
+
+            <div class="crops-container" id="cropsContainer">
+                <p id="noCropsText">No crops added yet. Click "Add Crop" to get started!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD CROP MODAL -->
+    <div class="modal" id="cropModal">
+        <div class="modal-content">
+            <h3 id="addCropTitle">➕ Add New Crop</h3>
+
+            <form onsubmit="handleAddCrop(event)">
+                <div class="form-group">
+                    <label id="cropVarLabel">Crop Variety</label>
+                    <input type="text" id="cropVariety" list="cropVarietyOptions" placeholder="Select or type crop name" required>
+                    <datalist id="cropVarietyOptions"></datalist>
+                    <div class="helper-text">Choose from dataset suggestions or type your crop name manually.</div>
+                </div>
+
+                <div class="form-group">
+                    <label id="soilTypeLabel">Soil Type</label>
+                    <input type="text" id="soilType" list="soilTypeOptions" placeholder="Select or type soil type" required>
+                    <datalist id="soilTypeOptions"></datalist>
+                    <div class="helper-text">Choose a soil suggestion from the dataset or enter your own soil type.</div>
+                </div>
+
+                <div class="form-group">
+                    <label id="durationLabel">Duration (Days)</label>
+                    <input type="number" id="duration" placeholder="e.g., 120" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="seedingDateLabel">Seeding Date</label>
+                    <input type="date" id="seedingDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="landAreaLabel">Land Area (Hectares)</label>
+                    <input type="number" id="landArea" placeholder="e.g., 2.5" step="0.1" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="waterFacilityLabel">Water Facility</label>
+                    <select id="waterFacility" required>
+                        <option value="">Select Water Facility</option>
+                        <option value="Rain">Rain Fed</option>
+                        <option value="Well">Well</option>
+                        <option value="Borewell">Borewell</option>
+                        <option value="Drip">Drip Irrigation</option>
+                        <option value="Canal">Canal</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="expectedYieldLabel">Expected Yield</label>
+                    <input type="text" id="expectedYield" placeholder="e.g., 4 ton/ha" required>
+                </div>
+
+                <div class="recommendation-box">
+                    <h4>Dataset Recommendations</h4>
+                    <div class="recommendation-grid">
+                        <div class="recommendation-item"><span>Recommended Duration</span><strong id="recommendedDuration">Select crop and soil</strong></div>
+                        <div class="recommendation-item"><span>Estimated Yield</span><strong id="recommendedYield">Enter land area</strong></div>
+                        <div class="recommendation-item"><span>Fertilizer</span><strong id="recommendedFertilizer">-</strong></div>
+                        <div class="recommendation-item"><span>Irrigation</span><strong id="recommendedIrrigation">-</strong></div>
+                        <div class="recommendation-item"><span>Cost of Cultivation</span><strong id="recommendedCultivationCost">-</strong></div>
+                        <div class="recommendation-item"><span>Pesticides</span><strong id="recommendedPesticides">-</strong></div>
+                        <div class="recommendation-item"><span>Pests</span><strong id="recommendedPests">-</strong></div>
+                        <div class="recommendation-item"><span>Diseases</span><strong id="recommendedDiseases">-</strong></div>
+                        <div class="recommendation-item"><span>Control Measures</span><strong id="recommendedControl">-</strong></div>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeAddCropModal()" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn-submit" id="submitBtn">Add Crop</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p id="footerText">© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        let cropSuggestionData = [];
+        let cropProtectionMap = {};
+        let intercropData = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCropRecommendations().then(loadCrops);
+            document.getElementById('cropVariety').addEventListener('input', updateCropRecommendations);
+            document.getElementById('soilType').addEventListener('input', updateCropRecommendations);
+            document.getElementById('landArea').addEventListener('input', updateCropRecommendations);
+            document.getElementById('duration').addEventListener('input', function() {
+                this.dataset.userEdited = 'true';
+            });
+            document.getElementById('expectedYield').addEventListener('input', function() {
+                this.dataset.userEdited = 'true';
+            });
+        });
+
+        function normalizeValue(value) {
+            return (value || '').toString().trim().toLowerCase();
+        }
+
+        function cleanCropName(value) {
+            return (value || '').toString().trim().split('(')[0].trim();
+        }
+
+        function populateDataList(listId, values) {
+            const list = document.getElementById(listId);
+            list.innerHTML = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b))
+                .map(value => `<option value="${value}"></option>`)
+                .join('');
+        }
+
+        function averageNumber(values) {
+            const numbers = values
+                .map(value => Number(value))
+                .filter(value => Number.isFinite(value) && value > 0);
+            if (!numbers.length) {
+                return 0;
+            }
+            return numbers.reduce((sum, value) => sum + value, 0) / numbers.length;
+        }
+
+        function mapIrrigationToWaterFacility(irrigationType) {
+            const value = normalizeValue(irrigationType);
+            if (value.includes('drip')) return 'Drip';
+            if (value.includes('rain')) return 'Rain';
+            if (value.includes('canal')) return 'Canal';
+            if (value.includes('bore')) return 'Borewell';
+            if (value.includes('well')) return 'Well';
+            return '';
+        }
+
+        function setRecommendationText(id, value) {
+            document.getElementById(id).textContent = value || '-';
+        }
+
+        function getMatchingCropRows(cropName, soilType) {
+            const cropKey = normalizeValue(cleanCropName(cropName));
+            const soilKey = normalizeValue(soilType);
+            const cropMatches = cropSuggestionData.filter(item => normalizeValue(cleanCropName(item.market_crop_name || item.variety || item.crop_name)) === cropKey);
+            if (!soilKey) {
+                return cropMatches;
+            }
+            const soilMatches = cropMatches.filter(item => normalizeValue(item.soil_type) === soilKey);
+            return soilMatches.length ? soilMatches : cropMatches;
+        }
+
+        function getProtectionDetails(cropName) {
+            return cropProtectionMap[normalizeValue(cleanCropName(cropName))] || null;
+        }
+
+        function getRecommendedIntercrop(cropName) {
+            const cropKey = normalizeValue(cleanCropName(cropName));
+            if (!cropKey) {
+                return '-';
+            }
+
+            const match = intercropData.find(item => {
+                const names = [item.primary_crop, ...(item.aliases || [])]
+                    .map(name => normalizeValue(cleanCropName(name)))
+                    .filter(Boolean);
+
+                return names.some(name => name === cropKey || cropKey.includes(name) || name.includes(cropKey));
+            });
+
+            return match ? match.recommended_intercrop : '-';
+        }
+
+        function getCropRecommendationSummary(crop) {
+            const matches = getMatchingCropRows(crop.crop_variety, crop.soil_type);
+            const primaryMatch = matches[0];
+            const protection = getProtectionDetails(crop.crop_variety);
+            let harvestDate = '-';
+
+            if (crop.seeding_date && Number.isFinite(Number(crop.duration))) {
+                const seedDate = new Date(crop.seeding_date);
+                if (!Number.isNaN(seedDate.getTime())) {
+                    seedDate.setDate(seedDate.getDate() + Number(crop.duration));
+                    harvestDate = seedDate.toLocaleDateString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                }
+            }
+
+            return {
+                fertilizer: primaryMatch ? (primaryMatch.fertilizer || '-') : '-',
+                irrigation: primaryMatch ? (primaryMatch.irrigation_type || '-') : '-',
+                harvestDate,
+                recommendedIntercrop: getRecommendedIntercrop(crop.crop_variety),
+                costOfCultivation: protection ? (protection.cost_of_cultivation || '-') : '-',
+                pesticides: protection ? (protection.pesticides || '-') : '-',
+                pests: protection ? (protection.pests || '-') : '-',
+                diseases: protection ? (protection.diseases || '-') : '-',
+                controlMeasures: protection ? (protection.control_measures || '-') : '-'
+            };
+        }
+
+        function updateCropRecommendations() {
+            const cropName = document.getElementById('cropVariety').value;
+            const soilType = document.getElementById('soilType').value;
+            const landArea = parseFloat(document.getElementById('landArea').value);
+            const matches = getMatchingCropRows(cropName, soilType);
+            const primaryMatch = matches[0];
+            const protection = getProtectionDetails(cropName);
+
+            const recommendedDuration = averageNumber(matches.map(item => item.duration_days));
+            const averageYield = averageNumber(matches.map(item => item.avg_yield));
+            const totalYield = Number.isFinite(landArea) && landArea > 0 && averageYield > 0
+                ? `${(averageYield * landArea).toFixed(2)} tons total (${averageYield.toFixed(2)} ton/ha)`
+                : averageYield > 0
+                    ? `${averageYield.toFixed(2)} ton/ha`
+                    : '';
+
+            if (recommendedDuration > 0 && !document.getElementById('duration').dataset.userEdited) {
+                document.getElementById('duration').value = Math.round(recommendedDuration);
+            }
+
+            if (totalYield && !document.getElementById('expectedYield').dataset.userEdited) {
+                document.getElementById('expectedYield').value = totalYield;
+            }
+
+            if (primaryMatch) {
+                const recommendedWaterFacility = mapIrrigationToWaterFacility(primaryMatch.irrigation_type);
+                if (recommendedWaterFacility && !document.getElementById('waterFacility').value) {
+                    document.getElementById('waterFacility').value = recommendedWaterFacility;
+                }
+            }
+
+            setRecommendationText('recommendedDuration', recommendedDuration > 0 ? `${Math.round(recommendedDuration)} days` : 'No dataset match yet');
+            setRecommendationText('recommendedYield', totalYield || 'Enter land area to estimate yield');
+            setRecommendationText('recommendedFertilizer', primaryMatch ? (primaryMatch.fertilizer || '-') : '-');
+            setRecommendationText('recommendedIrrigation', primaryMatch ? (primaryMatch.irrigation_type || '-') : '-');
+            setRecommendationText('recommendedCultivationCost', protection ? (protection.cost_of_cultivation || '-') : '-');
+            setRecommendationText('recommendedPesticides', protection ? (protection.pesticides || '-') : '-');
+            setRecommendationText('recommendedPests', protection ? (protection.pests || '-') : '-');
+            setRecommendationText('recommendedDiseases', protection ? (protection.diseases || '-') : '-');
+            setRecommendationText('recommendedControl', protection ? (protection.control_measures || '-') : '-');
+        }
+
+        async function loadCropRecommendations() {
+            try {
+                const [varietyResponse, protectionResponse, intercropResponse] = await Promise.all([
+                    fetch("{{ url_for('static', filename='data/crop_variety_data.json') }}"),
+                    fetch("{{ url_for('static', filename='data/crop_protection_data.json') }}"),
+                    fetch("{{ url_for('static', filename='data/intercrop_data.json') }}")
+                ]);
+
+                const varietyData = await varietyResponse.json();
+                const protectionData = await protectionResponse.json();
+                const loadedIntercropData = await intercropResponse.json();
+                cropSuggestionData = varietyData.crop_varieties || varietyData || [];
+                intercropData = loadedIntercropData || [];
+                cropProtectionMap = (protectionData || []).reduce((map, item) => {
+                    const key = normalizeValue(cleanCropName(item.Crop));
+                    if (!key) return map;
+                    const costHeader = Object.keys(item).find(header => normalizeValue(header).includes('cost of cultivation'));
+                    map[key] = {
+                        pesticides: item.Pesticides,
+                        pests: item.Pests,
+                        diseases: item.Diseases,
+                        control_measures: item["Control Measures"],
+                        cost_of_cultivation: costHeader ? item[costHeader] : ''
+                    };
+                    return map;
+                }, {});
+
+                populateDataList('cropVarietyOptions', cropSuggestionData.map(item => cleanCropName(item.market_crop_name || item.variety || item.crop_name)));
+                populateDataList('soilTypeOptions', cropSuggestionData.map(item => (item.soil_type || '').toString().trim()));
+                updateCropRecommendations();
+            } catch (error) {
+                console.error('Failed to load crop recommendations', error);
+            }
+        }
+
+        function openAddCropModal() {
+            document.getElementById('duration').dataset.userEdited = '';
+            document.getElementById('expectedYield').dataset.userEdited = '';
+            updateCropRecommendations();
+            document.getElementById('cropModal').classList.add('show');
+        }
+
+        function closeAddCropModal() {
+            document.getElementById('cropModal').classList.remove('show');
+        }
+
+        async function handleAddCrop(event) {
+            event.preventDefault();
+
+            const formData = {
+                crop_variety: document.getElementById('cropVariety').value,
+                soil_type: document.getElementById('soilType').value,
+                duration: parseInt(document.getElementById('duration').value),
+                seeding_date: document.getElementById('seedingDate').value,
+                land_area: parseFloat(document.getElementById('landArea').value),
+                water_facility: document.getElementById('waterFacility').value,
+                expected_yield: document.getElementById('expectedYield').value
+            };
+
+            try {
+                const response = await fetch('/api/add-crop', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    closeAddCropModal();
+                    event.target.reset();
+                    document.getElementById('duration').dataset.userEdited = '';
+                    document.getElementById('expectedYield').dataset.userEdited = '';
+                    updateCropRecommendations();
+                    await loadCrops();
+                    alert('Crop added successfully!');
+                } else {
+                    alert('Failed to add crop');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function renderCrops(crops) {
+            const container = document.getElementById('cropsContainer');
+
+            if (!crops || crops.length === 0) {
+                container.innerHTML = '<p>No crops added yet. Click "Add Crop" to get started!</p>';
+                return;
+            }
+
+            container.innerHTML = crops.map(crop => `
+                ${(() => {
+                    const recommendation = getCropRecommendationSummary(crop);
+                    return `
+                <div class="crop-card">
+                    <div class="crop-primary">
+                        <div class="crop-card-top">
+                            <h3>${crop.crop_variety}</h3>
+                            <div class="crop-tag">${crop.soil_type}</div>
+                        </div>
+                        <div class="crop-info-grid">
+                            <div class="crop-info"><strong>Duration</strong>${crop.duration} days</div>
+                            <div class="crop-info"><strong>Seeding Date</strong>${crop.seeding_date}</div>
+                            <div class="crop-info"><strong>Land Area</strong>${crop.land_area} hectares</div>
+                            <div class="crop-info"><strong>Water Facility</strong>${crop.water_facility}</div>
+                            <div class="crop-info"><strong>Expected Yield</strong>${crop.expected_yield}</div>
+                            <div class="crop-info"><strong>Recommended Intercrop</strong>${recommendation.recommendedIntercrop}</div>
+                        </div>
+                    </div>
+                    <div class="crop-secondary">
+                        <div class="recommendation-box">
+                            <h4>Crop Recommendations</h4>
+                            <div class="recommendation-grid">
+                                <div class="recommendation-item"><span>Fertilizer</span><strong>${recommendation.fertilizer}</strong></div>
+                                <div class="recommendation-item"><span>Irrigation</span><strong>${recommendation.irrigation}</strong></div>
+                                <div class="recommendation-item"><span>Harvest Date</span><strong>${recommendation.harvestDate}</strong></div>
+                                <div class="recommendation-item"><span>Cost of Cultivation</span><strong>${recommendation.costOfCultivation}</strong></div>
+                                <div class="recommendation-item"><span>Pesticides</span><strong>${recommendation.pesticides}</strong></div>
+                                <div class="recommendation-item"><span>Pests</span><strong>${recommendation.pests}</strong></div>
+                                <div class="recommendation-item"><span>Diseases</span><strong>${recommendation.diseases}</strong></div>
+                                <div class="recommendation-item"><span>Control Measures</span><strong>${recommendation.controlMeasures}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="crop-bottom">
+                        <div class="crop-bottom-left">
+                        <div class="cost-summary">Total Cost: Rs ${getTotalCropCost(crop).toFixed(2)}</div>
+                        <div class="weekly-update-section">
+                            <h4>Weekly Update</h4>
+                            <form class="update-form" onsubmit="addWeeklyUpdate(event, ${crop.id})">
+                                <input type="text" name="plant_height" placeholder="Plant Height (cm)">
+                                <input type="text" name="leaf_color" placeholder="Leaf Color">
+                                <input type="number" step="0.01" min="0" name="fertilizer_cost" placeholder="Fertilizer Cost (Rs)">
+                                <input type="number" step="0.01" min="0" name="labor_cost" placeholder="Labor Cost (Rs)">
+                                <input type="number" step="0.01" min="0" name="pest_cost" placeholder="Pest Cost (Rs)">
+                                <input type="text" name="notes" placeholder="Notes">
+                                <button type="submit">Save Update</button>
+                            </form>
+                        </div>
+                        <div class="crop-actions">
+                            <button type="button" class="delete-btn" onclick="deleteCrop(${crop.id})">Delete Crop</button>
+                        </div>
+                        </div>
+                        <div class="crop-bottom-right">
+                            <div class="updates-history">
+                                <h4>Update History</h4>
+                                ${renderWeeklyUpdates(crop.weekly_updates || [])}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `; })()}
+            `).join('');
+        }
+
+        function renderWeeklyUpdates(updates) {
+            if (!updates.length) {
+                return '<p>No weekly updates added yet.</p>';
+            }
+
+            return `
+                <table class="updates-table">
+                    <thead>
+                        <tr>
+                            <th>Week</th>
+                            <th>Height</th>
+                            <th>Leaf</th>
+                            <th>Cost</th>
+                            <th>Notes</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${updates.map(update => `
+                            <tr>
+                                <td>${update.week_number}</td>
+                                <td>${update.plant_height || '-'}</td>
+                                <td>${update.leaf_color || '-'}</td>
+                                <td>${Number(update.total_week_cost || 0).toFixed(2)}</td>
+                                <td>${update.notes || '-'}</td>
+                                <td><button type="button" class="delete-btn" onclick="deleteWeeklyUpdate(${update.id})">Delete</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function getTotalCropCost(crop) {
+            if (Array.isArray(crop.weekly_updates) && crop.weekly_updates.length > 0) {
+                return crop.weekly_updates.reduce((total, update) => {
+                    return total + Number(update.total_week_cost || 0);
+                }, 0);
+            }
+
+            return Number(crop.total_cost || 0);
+        }
+
+        async function deleteCrop(cropId) {
+            if (!confirm('Are you sure you want to delete this crop?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/crop/${cropId}`, { method: 'DELETE' });
+                if (!response.ok) {
+                    alert('Failed to delete crop');
+                    return;
+                }
+                await loadCrops();
+            } catch (error) {
+                console.error(error);
+                alert('Failed to delete crop');
+            }
+        }
+
+        async function addWeeklyUpdate(event, cropId) {
+            event.preventDefault();
+
+            const form = event.target;
+            const formData = new FormData(form);
+            const payload = {
+                plant_height: formData.get('plant_height'),
+                leaf_color: formData.get('leaf_color'),
+                fertilizer_cost: formData.get('fertilizer_cost') || 0,
+                labor_cost: formData.get('labor_cost') || 0,
+                pest_cost: formData.get('pest_cost') || 0,
+                notes: formData.get('notes')
+            };
+
+            try {
+                const response = await fetch(`/api/crop/${cropId}/weekly-update`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    alert('Failed to save weekly update');
+                    return;
+                }
+
+                form.reset();
+                await loadCrops();
+            } catch (error) {
+                console.error(error);
+                alert('Failed to save weekly update');
+            }
+        }
+
+        async function deleteWeeklyUpdate(updateId) {
+            try {
+                const response = await fetch(`/api/weekly-update/${updateId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    alert('Failed to delete weekly update');
+                    return;
+                }
+
+                await loadCrops();
+            } catch (error) {
+                console.error(error);
+                alert('Failed to delete weekly update');
+            }
+        }
+
+        async function loadCrops() {
+            try {
+                const response = await fetch('/api/crops');
+                if (!response.ok) {
+                    document.getElementById('cropsContainer').innerHTML = '<p>No crops added yet. Click "Add Crop" to get started!</p>';
+                    return;
+                }
+
+                const data = await response.json();
+                const cropDetails = await Promise.all(
+                    (data.crops || []).map(async (crop) => {
+                        const detailResponse = await fetch(`/api/crop/${crop.id}`);
+                        if (!detailResponse.ok) {
+                            return crop;
+                        }
+                        return await detailResponse.json();
+                    })
+                );
+
+                renderCrops(cropDetails);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+
+        // Close modal when clicking outside
+        document.getElementById('cropModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAddCropModal();
+            }
+        });
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>

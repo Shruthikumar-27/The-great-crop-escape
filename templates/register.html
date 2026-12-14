@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-image: linear-gradient(rgba(15, 61, 31, 0.72), rgba(15, 61, 31, 0.72)),
+            url("{{ url_for('static', filename='images/hero-bg.png') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: "Libertinus Sans", sans-serif;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+        }
+        /* HEADER */
+        
+        header {
+            background: linear-gradient(rgba(15, 61, 31, 0.72),
+            rgba(15, 61, 31, 0.72)),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            color: transparent;
+            font-size: 0;
+            flex-shrink: 0;
+        }
+        
+        .logo-text h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .lang-btn {
+            display: none;
+        }
+        /* MAIN CONTENT */
+        
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 450px;
+            animation: slideUp 0.5s ease;
+        }
+        
+        .register-container h2 {
+            text-align: center;
+            color: #1e5128;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        
+        .adviser-fields {
+            display: none;
+            background: #f0f7f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .adviser-fields.show {
+            display: block;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        
+        .login-link a {
+            color: #4caf50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .login-link a:hover {
+            color: #1e5128;
+        }
+        /* FOOTER */
+        
+        footer {
+            background: linear-gradient(rgba(15,
+            61,
+            31,
+            0.76),
+            rgba(15,
+            61,
+            31,
+            0.76)),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .register-container {
+                padding: 20px;
+            }
+            header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="logo-section">
+            <div class="logo-img"></div>
+            <div class="logo-text">
+                <h1 id="logoTitle">THE GREAT CROP ESCAPE</h1>
+            </div>
+        </div>
+
+
+    </header>
+
+    <!-- MAIN -->
+    <main>
+        <div class="register-container">
+            <h2 id="registerTitle">Register</h2>
+
+            <form id="registerForm" onsubmit="handleRegister(event)" autocomplete="off">
+                <div class="form-group">
+                    <label id="nameLabel">Full Name</label>
+                    <input type="text" name="full_name" id="name" placeholder="Enter your full name" autocomplete="off" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="emailLabel">Email Address</label>
+                    <input type="email" name="register_email" id="email" placeholder="Enter your email" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="passwordLabel">Password</label>
+                    <input type="password" name="register_password" id="password" placeholder="Enter password" autocomplete="new-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="phoneLabel">Phone Number</label>
+                    <input type="tel" name="phone" id="phone" placeholder="Enter 10-digit phone number" required maxlength="10">
+                </div>
+
+                <div class="form-group">
+                    <label id="roleLabel">Select Role</label>
+                    <select name="role" id="role" required onchange="toggleAdviserFields()">
+                        <option value="">Select your role</option>
+                        <option value="farmer" id="farmerOption">Farmer</option>
+                        <option value="adviser" id="adviserOption">Agriculture Adviser</option>
+                    </select>
+                </div>
+
+                <!-- ADVISER SPECIFIC FIELDS -->
+                <div class="adviser-fields" id="adviserFields">
+                    <h4 id="adviserDetailsTitle">Adviser Details</h4>
+                    <div class="form-group">
+                        <label id="orgLabel">Organization Name</label>
+                        <input type="text" name="organization" id="organization" placeholder="Enter organization name">
+                    </div>
+
+                    <div class="form-group">
+                        <label id="professionLabel">Profession</label>
+                        <input type="text" name="profession" id="profession" placeholder="Enter your profession">
+                    </div>
+
+                    <div class="form-group">
+                        <label id="jobTitleLabel">Job Title</label>
+                        <input type="text" name="job_title" id="job_title" placeholder="Enter your job title">
+                    </div>
+
+                    <div class="form-group">
+                        <label id="govIdLabel">Government ID / Employee ID</label>
+                        <input type="text" name="gov_id" id="gov_id" placeholder="Enter ID">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label id="locationLabel">Village / Location</label>
+                    <input type="text" name="location" id="location" placeholder="Enter your location" required>
+                </div>
+
+                <button type="submit" class="submit-btn" id="createBtn">Create Account</button>
+            </form>
+
+            <div class="login-link">
+                <span id="haveAccountText">Already have an account? </span>
+                <a href="/login" id="loginLinkText">Sign In</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p id="footerText">© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            if (registerForm) {
+                registerForm.reset();
+            }
+        });
+
+        function toggleAdviserFields() {
+            const role = document.getElementById('role').value;
+            const adviserFields = document.getElementById('adviserFields');
+
+            if (role === 'adviser') {
+                adviserFields.classList.add('show');
+            } else {
+                adviserFields.classList.remove('show');
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                phone: document.getElementById('phone').value,
+                role: document.getElementById('role').value,
+                location: document.getElementById('location').value,
+                organization: document.getElementById('organization').value,
+                profession: document.getElementById('profession').value,
+                job_title: document.getElementById('job_title').value,
+                gov_id: document.getElementById('gov_id').value
+            };
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    alert('Account created successfully! Please login.');
+                    window.location.href = '/login';
+                } else {
+                    const error = await response.json();
+                    alert(error.error);
+                }
+            } catch (error) {
+                alert('Registration failed. Please try again.');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+
+</html>

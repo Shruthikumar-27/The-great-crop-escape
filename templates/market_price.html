@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: linear-gradient(rgba(244, 249, 242, 0.863), rgba(244, 249, 242, 0.782)),
+            url("{{ url_for('static', filename='images/vegetable.jpg') }}") center/cover fixed;
+            color: #183b1f;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            color: transparent;
+            font-size: 0;
+            flex-shrink: 0;
+        }
+        
+        .logo-section h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+        
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            /* IMPORTANT */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #a00;
+            border: 1px solid white;
+            transform: scale(1.1);
+            /* THIS makes it bigger */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: white;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(6px);
+        }
+        
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        
+        .user-badge-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            transition: 0.3s;
+        }
+        
+        .sidebar li:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .nav-group:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            list-style: none;
+        }
+        
+        .nav-group-label::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-group[open] .nav-group-label {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        
+        .nav-submenu {
+            list-style: none;
+            padding: 0 0 10px;
+        }
+        
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+            transition: 0.3s;
+        }
+        
+        .nav-submenu li:hover {
+            padding-left: 62px;
+        }
+        
+        .nav-submenu a {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+        
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 36px;
+        }
+        
+        .hero-banner {
+            background: linear-gradient(135deg,
+            rgba(30,
+            81,
+            40,
+            0.9),
+            rgba(76,
+            175,
+            80,
+            0.72)),
+            url("{{ url_for('static', filename='images/vegetable.jpg') }}") center/cover;
+            color: white;
+            padding: 30px;
+            border-radius: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 18px 35px rgba(30, 81, 40, 0.18);
+        }
+        
+        .hero-banner h2 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+        
+        .hero-banner p {
+            max-width: 760px;
+            line-height: 1.6;
+        }
+        
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .hero-btn_b {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        .hero-btn_b {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: 0.3s;
+        }
+        
+        .hero-btn_b:hover {
+            transform: scale(1.1);
+        }
+        
+        .panel,
+        .overview-card,
+        .table-card,
+        .chart-card,
+        .average-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .overview-card,
+        .panel,
+        .chart-card,
+        .average-card {
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+        
+        .overview-card h3 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #123f1f;
+        }
+        
+        .overview-card p {
+            color: #5a6e60;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+        
+        .overview-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        
+        .overview-stat {
+            background: #f6faf4;
+            border: 1px solid #dce9d9;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        
+        .overview-stat span {
+            display: block;
+            color: #5b6f61;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .overview-stat strong {
+            color: #184423;
+            font-size: 22px;
+        }
+        
+        .overview-list {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .overview-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #f7fbf6;
+            border: 1px solid #e2ece0;
+        }
+        
+        .overview-item strong {
+            color: #174423;
+        }
+        
+        .overview-muted {
+            color: #6a7d6e;
+            font-size: 14px;
+        }
+        
+        .overview-empty {
+            padding: 16px;
+            border-radius: 14px;
+            background: #f8fbf7;
+            border: 1px dashed #cfe0cc;
+            color: #5d7462;
+        }
+        
+        .table-card {
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .filter-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dfd2;
+            border-radius: 10px;
+            background: #fbfcfb;
+        }
+        
+        .filter-btn {
+            height: 46px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+        }
+        
+        .chart-card h3,
+        .average-card h3 {
+            margin-bottom: 12px;
+        }
+        
+        .chart-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        
+        svg {
+            width: 100%;
+            min-width: 760px;
+            height: 320px;
+            display: block;
+        }
+        
+        .chart-label {
+            fill: #56705c;
+            font-size: 11px;
+        }
+        
+        .chart-line {
+            fill: none;
+            stroke: #218a3a;
+            stroke-width: 3;
+        }
+        
+        .chart-point {
+            fill: #145d26;
+        }
+        
+        .grid-line {
+            stroke: #dbe8db;
+            stroke-width: 1;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #edf2eb;
+        }
+        
+        tr:hover {
+            background: #f7fbf5;
+        }
+        
+        .average-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1d6f2f;
+        }
+        
+        .summary-meta {
+            color: #5a6e60;
+            margin-top: 8px;
+        }
+        
+        footer {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                padding: 20px;
+            }
+            .overview-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                display: block;
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                inset: 84px 0 0 0;
+            }
+            .sidebar-close {
+                display: block;
+            }
+            .content {
+                margin-left: 0;
+                padding: 16px;
+                width: 100%;
+                max-width: 100%;
+            }
+            header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .header-left,
+            .logo-section {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+            .logo-section>div:last-child {
+                min-width: 0;
+            }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .logo-section h1 {
+                font-size: 20px;
+                line-height: 1.05;
+                word-break: break-word;
+            }
+            .header-controls {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .user-badge {
+                max-width: 100px;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .menu-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+            .hero-banner h2 {
+                font-size: 28px;
+            }
+        }
+        
+        @media (max-width: 420px) {
+            .logo-section h1 {
+                font-size: 18px;
+            }
+            .user-badge {
+                max-width: 82px;
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+            .logout-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div>
+                    <h1>THE GREAT CROP ESCAPE</h1>
+                </div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span>
+            <a href="/logout" class="logout-btn" id="logoutBtn">Logout</a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <section class="hero-banner">
+                <h2>Market Price Analysis for Your District</h2>
+                <p>Start with your saved district overview, then compare crop prices in detail using the chart, timeline table, and average price analysis from the dataset.</p>
+                <div class="hero-actions">
+                    <a href="/dashboard" class="hero-btn_b">My Dashboard</a>
+                    <a href="/inter-crops" class="hero-btn_b">Crop Highlight</a>
+                </div>
+            </section>
+
+            <section class="overview-card">
+                <h3>Your District Market Price Overview</h3>
+                <p>See the latest top price signals from your saved district before checking detailed crop trends.</p>
+                <div class="overview-stats">
+                    <div class="overview-stat"><span>Highest This Period</span><strong id="highestCrop">-</strong></div>
+                    <div class="overview-stat"><span>Lowest This Period</span><strong id="lowestCrop">-</strong></div>
+                    <div class="overview-stat"><span>Top 5 Tracked Crops</span><strong id="trackedCount">0</strong></div>
+                </div>
+                <div class="overview-list" id="snapshotList">
+                    <div class="overview-empty">Loading your district market overview...</div>
+                </div>
+            </section>
+
+            <div class="panel">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="districtSelect">District</label>
+                        <select id="districtSelect">
+                            <option value="">Select District</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="cropSelect">Crop</label>
+                        <select id="cropSelect">
+                            <option value="">Select Crop</option>
+                        </select>
+                    </div>
+                    <button class="filter-btn" onclick="renderMarketSelection()">Show Prices</button>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3 id="chartTitle">Price Trend</h3>
+                <div class="chart-wrap" id="chartWrap">
+                    <p>Select a district and crop to view the chart.</p>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month-Year</th>
+                            <th>Crop</th>
+                            <th>District</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="priceBody">
+                        <tr>
+                            <td colspan="4" style="text-align:center; padding:20px;">Select a district and crop to view prices.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="average-card">
+                <h3>Average Price</h3>
+                <div class="average-value" id="averagePrice">Rs 0.00/kg</div>
+                <div class="summary-meta" id="averageMeta">Waiting for a district and crop selection.</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p id="footerText">© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+    <script>
+        let marketData = [];
+        const initialUserDistrict = "{{ current_user.district or current_user.location or '' if current_user else '' }}";
+
+        function normalize(value) {
+            return (value || '').toString().trim().toLowerCase();
+        }
+
+        function displayText(value) {
+            return (value || '').toString().trim();
+        }
+
+        function parsePrice(value) {
+            const numeric = Number((value || '').toString().replace(/[^0-9.]/g, ''));
+            return Number.isFinite(numeric) ? numeric : 0;
+        }
+
+        function uniqueSorted(items, key) {
+            return [...new Set(items.map(item => displayText(item[key])).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b));
+        }
+
+        function populateSelect(selectId, values, defaultLabel) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = `<option value="">${defaultLabel}</option>` +
+                values.map(value => `<option value="${value}">${value}</option>`).join('');
+        }
+
+        function formatPeriodLabel(label) {
+            const parts = normalize(label).split('_');
+            if (parts.length !== 3) {
+                return normalize(label);
+            }
+
+            const startMonth = parts[0].slice(0, 1).toUpperCase() + parts[0].slice(1, 3);
+            const endMonth = parts[1].slice(0, 1).toUpperCase() + parts[1].slice(1, 3);
+            const year = parts[2];
+            return `${startMonth}-${endMonth} ${year}`;
+        }
+
+        function shortMonthLabel(label) {
+            return formatPeriodLabel(label);
+        }
+
+        function validMarketRows(rows) {
+            return rows.filter(item => {
+                const district = normalize(item.district_name);
+                const crop = displayText(item.crop_name);
+                const timeline = Array.isArray(item.timeline) ? item.timeline : [];
+                return district && crop && !crop.startsWith('₹') && timeline.length > 0;
+            });
+        }
+
+        function renderDistrictOverview(district) {
+            const rows = getDistrictMatches(district);
+            const snapshotList = document.getElementById('snapshotList');
+
+            if (!district) {
+                document.getElementById('highestCrop').textContent = '-';
+                document.getElementById('lowestCrop').textContent = '-';
+                document.getElementById('trackedCount').textContent = '0';
+                snapshotList.innerHTML = '<div class="overview-empty">Add your district in Personal Details to see the market overview here.</div>';
+                return;
+            }
+
+            if (!rows.length) {
+                document.getElementById('highestCrop').textContent = '-';
+                document.getElementById('lowestCrop').textContent = '-';
+                document.getElementById('trackedCount').textContent = '0';
+                snapshotList.innerHTML = `<div class="overview-empty">No district market records were found for ${district}.</div>`;
+                return;
+            }
+
+            const summarized = rows.map(item => {
+                const timeline = Array.isArray(item.timeline) ? item.timeline : [];
+                const prices = timeline.map(entry => parsePrice(entry.price)).filter(value => value > 0);
+                return {
+                    crop: displayText(item.crop_name),
+                    latest: prices.length ? prices[prices.length - 1] : 0,
+                    average: prices.length ? prices.reduce((sum, value) => sum + value, 0) / prices.length : 0
+                };
+            }).filter(item => item.crop && item.latest > 0);
+
+            if (!summarized.length) {
+                document.getElementById('highestCrop').textContent = '-';
+                document.getElementById('lowestCrop').textContent = '-';
+                document.getElementById('trackedCount').textContent = '0';
+                snapshotList.innerHTML = `<div class="overview-empty">No valid price timeline was found for ${district}.</div>`;
+                return;
+            }
+
+            const highSorted = [...summarized].sort((a, b) => b.latest - a.latest);
+            const topRows = highSorted.slice(0, 5);
+            const highest = highSorted[0];
+            const lowest = [...summarized].sort((a, b) => a.latest - b.latest)[0];
+
+            document.getElementById('highestCrop').textContent = `${highest.crop} - Rs ${highest.latest.toFixed(0)}`;
+            document.getElementById('lowestCrop').textContent = `${lowest.crop} - Rs ${lowest.latest.toFixed(0)}`;
+            document.getElementById('trackedCount').textContent = String(topRows.length);
+            snapshotList.innerHTML = topRows.map(item => `
+                <div class="overview-item">
+                    <div>
+                        <strong>${item.crop}</strong>
+                        <div class="overview-muted">Average Rs ${item.average.toFixed(2)}</div>
+                    </div>
+                    <strong>Rs ${item.latest.toFixed(2)}</strong>
+                </div>
+            `).join('');
+        }
+
+        async function getDefaultDistrict() {
+            try {
+                const response = await fetch('/api/current-user');
+                if (!response.ok) {
+                    return initialUserDistrict;
+                }
+
+                const profile = await response.json();
+                return (profile.district || profile.location || initialUserDistrict || '').toString();
+            } catch {
+                return initialUserDistrict;
+            }
+        }
+
+        function buildChart(points) {
+            const width = 920;
+            const height = 300;
+            const padding = 40;
+            const values = points.map(point => point.value);
+            const minValue = Math.min(...values);
+            const maxValue = Math.max(...values);
+            const range = Math.max(maxValue - minValue, 1);
+
+            const xStep = points.length > 1 ? (width - padding * 2) / (points.length - 1) : 0;
+            const toX = index => padding + index * xStep;
+            const toY = value => height - padding - ((value - minValue) / range) * (height - padding * 2);
+
+            const polyline = points.map((point, index) => `${toX(index)},${toY(point.value)}`).join(' ');
+
+            const labelStep = Math.max(1, Math.ceil(points.length / 8));
+            const labels = points.map((point, index) => {
+                        const showXAxisLabel = index % labelStep === 0 || index === points.length - 1;
+                        return `
+                    ${showXAxisLabel ? `<text x="${toX(index)}" y="${height - 12}" text-anchor="middle" class="chart-label">${shortMonthLabel(point.label)}</text>` : ''}
+                    <circle cx="${toX(index)}" cy="${toY(point.value)}" r="4" class="chart-point"></circle>
+                    <text x="${toX(index)}" y="${toY(point.value) - 10}" text-anchor="middle" class="chart-label">${point.value}</text>
+                `;
+            }).join('');
+
+            const gridValues = Array.from({ length: 5 }, (_, index) => minValue + (range / 4) * index);
+            const grid = gridValues.map(value => {
+                const y = toY(value);
+                return `
+                    <line x1="${padding}" y1="${y}" x2="${width - padding}" y2="${y}" class="grid-line"></line>
+                    <text x="${padding - 8}" y="${y + 4}" text-anchor="end" class="chart-label">${value.toFixed(0)}</text>
+                `;
+            }).join('');
+
+            return `
+                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">
+                    ${grid}
+                    <line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" class="grid-line"></line>
+                    <line x1="${padding}" y1="${padding}" x2="${padding}" y2="${height - padding}" class="grid-line"></line>
+                    <polyline points="${polyline}" class="chart-line"></polyline>
+                    ${labels}
+                </svg>
+            `;
+        }
+
+        function getDistrictMatches(district) {
+            return marketData.filter(item => normalize(item.district_name) === normalize(district));
+        }
+
+        function updateCropOptions() {
+            const selectedDistrict = displayText(document.getElementById('districtSelect').value);
+            const selectedCrop = displayText(document.getElementById('cropSelect').value);
+            const sourceRows = selectedDistrict ? getDistrictMatches(selectedDistrict) : marketData;
+            const cropOptions = uniqueSorted(sourceRows, 'crop_name');
+
+            populateSelect('cropSelect', cropOptions, selectedDistrict ? 'Select Crop' : 'Select Crop');
+
+            if (selectedCrop && cropOptions.includes(selectedCrop)) {
+                document.getElementById('cropSelect').value = selectedCrop;
+            }
+        }
+
+        function renderMarketSelection() {
+            const districtLabel = displayText(document.getElementById('districtSelect').value);
+            const cropLabel = displayText(document.getElementById('cropSelect').value);
+            const district = normalize(districtLabel);
+            const crop = normalize(cropLabel);
+            const tbody = document.getElementById('priceBody');
+            const chartWrap = document.getElementById('chartWrap');
+            const chartTitle = document.getElementById('chartTitle');
+
+            if (!district || !crop) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">Please select both district and crop.</td></tr>';
+                chartWrap.innerHTML = '<p>Please select both district and crop.</p>';
+                document.getElementById('averagePrice').textContent = 'Rs 0.00/kg';
+                document.getElementById('averageMeta').textContent = 'Waiting for a district and crop selection.';
+                return;
+            }
+
+            const exactMatch = marketData.find(item =>
+                normalize(item.district_name) === district &&
+                normalize(item.crop_name) === crop
+            );
+
+            if (!exactMatch) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">No market prices found for this district and crop.</td></tr>';
+                chartWrap.innerHTML = '<p>No chart data found for this district and crop.</p>';
+                document.getElementById('averagePrice').textContent = 'Rs 0.00/kg';
+                document.getElementById('averageMeta').textContent = 'No monthly timeline available.';
+                return;
+            }
+
+            const timeline = (exactMatch.timeline || []).map(entry => ({
+                label: normalize(entry.label),
+                value: parsePrice(entry.price),
+                priceText: normalize(entry.price)
+            })).filter(entry => entry.label && entry.value > 0);
+
+            tbody.innerHTML = timeline.map(entry => `
+                <tr>
+                    <td>${formatPeriodLabel(entry.label)}</td>
+                    <td>${cropLabel}</td>
+                    <td>${districtLabel}</td>
+                    <td>Rs ${entry.value.toFixed(2)}/kg</td>
+                </tr>
+            `).join('');
+
+            chartTitle.textContent = `${cropLabel} price trend in ${districtLabel}`;
+            chartWrap.innerHTML = timeline.length ? buildChart(timeline) : '<p>No chart data found for this district and crop.</p>';
+
+            const average = timeline.reduce((sum, entry) => sum + entry.value, 0) / (timeline.length || 1);
+            document.getElementById('averagePrice').textContent = `Rs ${average.toFixed(2)}/kg`;
+            document.getElementById('averageMeta').textContent = `${timeline.length} period entries used for the average in ${districtLabel}.`;
+        }
+
+        async function loadMarketDataset() {
+            const [response, defaultDistrict] = await Promise.all([
+                fetch("{{ url_for('static', filename='data/crop_market_dataset.json') }}"),
+                getDefaultDistrict()
+            ]);
+            const data = await response.json();
+            marketData = validMarketRows(data.market_prices || []);
+
+            const districtOptions = uniqueSorted(marketData, 'district_name');
+            populateSelect('districtSelect', districtOptions, 'Select District');
+
+            const matchingDistrict = districtOptions.find(district => normalize(district) === normalize(defaultDistrict));
+            if (matchingDistrict) {
+                document.getElementById('districtSelect').value = matchingDistrict;
+            }
+
+            renderDistrictOverview(matchingDistrict || defaultDistrict);
+            updateCropOptions();
+
+            document.getElementById('districtSelect').addEventListener('change', () => {
+                renderDistrictOverview(document.getElementById('districtSelect').value);
+                updateCropOptions();
+                document.getElementById('priceBody').innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">Select a district and crop to view prices.</td></tr>';
+                document.getElementById('chartWrap').innerHTML = '<p>Select a district and crop to view the chart.</p>';
+                document.getElementById('chartTitle').textContent = 'Price Trend';
+                document.getElementById('averagePrice').textContent = 'Rs 0.00/kg';
+                document.getElementById('averageMeta').textContent = 'Waiting for a district and crop selection.';
+            });
+        }
+
+        window.addEventListener('load', () => {
+            loadMarketDataset().catch(() => {
+                document.getElementById('snapshotList').innerHTML = '<div class="overview-empty">Failed to load your district market overview.</div>';
+                document.getElementById('priceBody').innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">Failed to load market data.</td></tr>';
+                document.getElementById('chartWrap').innerHTML = '<p>Failed to load chart data.</p>';
+            });
+        });
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>
+
+</html>

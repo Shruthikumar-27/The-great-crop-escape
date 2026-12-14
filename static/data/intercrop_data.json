@@ -1,0 +1,121 @@
+[
+  {
+    "primary_crop": "Maize",
+    "recommended_intercrop": "Cowpea",
+    "aliases": ["Corn"],
+    "field_ratio": "1:2",
+    "soil_type": "Red soil, loamy"
+  },
+  {
+    "primary_crop": "Finger Millet",
+    "recommended_intercrop": "Red Gram",
+    "aliases": ["Ragi"],
+    "field_ratio": "2:1",
+    "soil_type": "Red soil"
+  },
+  {
+    "primary_crop": "Groundnut",
+    "recommended_intercrop": "Castor",
+    "aliases": [],
+    "field_ratio": "7:1",
+    "soil_type": "Sandy, red soil"
+  },
+  {
+    "primary_crop": "Paddy",
+    "recommended_intercrop": "Azolla",
+    "aliases": ["Rice"],
+    "field_ratio": "Mixed",
+    "soil_type": "Clayey"
+  },
+  {
+    "primary_crop": "Sugarcane",
+    "recommended_intercrop": "Green Gram",
+    "aliases": [],
+    "field_ratio": "1:2",
+    "soil_type": "Alluvial"
+  },
+  {
+    "primary_crop": "Coconut",
+    "recommended_intercrop": "Fodder Grass",
+    "aliases": [],
+    "field_ratio": "Mixed",
+    "soil_type": "Coastal, loamy"
+  },
+  {
+    "primary_crop": "Banana",
+    "recommended_intercrop": "Amaranthus",
+    "aliases": [],
+    "field_ratio": "1:2",
+    "soil_type": "Loamy"
+  },
+  {
+    "primary_crop": "Chilli",
+    "recommended_intercrop": "Garlic",
+    "aliases": ["Chili", "Green Chilli"],
+    "field_ratio": "1:1",
+    "soil_type": "Sandy loam"
+  },
+  {
+    "primary_crop": "Brinjal",
+    "recommended_intercrop": "Fenugreek",
+    "aliases": ["Eggplant", "Aubergine"],
+    "field_ratio": "1:2",
+    "soil_type": "Loamy"
+  },
+  {
+    "primary_crop": "Tapioca",
+    "recommended_intercrop": "Groundnut",
+    "aliases": ["Cassava"],
+    "field_ratio": "1:2",
+    "soil_type": "Red soil"
+  },
+  {
+    "primary_crop": "Little Millet",
+    "recommended_intercrop": "Black Gram",
+    "aliases": [],
+    "field_ratio": "2:1",
+    "soil_type": "Dryland, red soil"
+  },
+  {
+    "primary_crop": "Sesame",
+    "recommended_intercrop": "Green Gram",
+    "aliases": [],
+    "field_ratio": "1:2",
+    "soil_type": "Sandy"
+  },
+  {
+    "primary_crop": "Foxtail Millet",
+    "recommended_intercrop": "Cowpea",
+    "aliases": [],
+    "field_ratio": "2:1",
+    "soil_type": "Red soil"
+  },
+  {
+    "primary_crop": "Cotton",
+    "recommended_intercrop": "Black Gram",
+    "aliases": [],
+    "field_ratio": "1:1",
+    "soil_type": "Black soil"
+  },
+  {
+    "primary_crop": "Barnyard Millet",
+    "recommended_intercrop": "Green Gram",
+    "aliases": [],
+    "field_ratio": "2:1",
+    "soil_type": "Dryland"
+  },
+  {
+    "primary_crop": "Pearl Millet",
+    "recommended_intercrop": "Cowpea",
+    "aliases": ["Bajra"],
+    "field_ratio": "2:1",
+    "soil_type": "Dryland"
+  },
+  {
+    "primary_crop": "Sorghum",
+    "recommended_intercrop": "Red Gram",
+    "aliases": ["Jowar"],
+    "field_ratio": "2:1",
+    "soil_type": "Dryland"
+  }
+]

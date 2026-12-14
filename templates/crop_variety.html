@@ -1,0 +1,773 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html,
+        body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: linear-gradient(rgba(244, 249, 242, 0.863), rgba(244, 249, 242, 0.782)),
+            url("{{ url_for('static', filename='images/green-agricultural-plots.jpg') }}") center/cover fixed;
+            color: #183b1f;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            color: transparent;
+            font-size: 0;
+            flex-shrink: 0;
+        }
+        
+        .logo-section h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: white;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(6px);
+        }
+        
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        
+        .user-badge-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            /* IMPORTANT */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #a00;
+            border: 1px solid white;
+            transform: scale(1.1);
+            /* THIS makes it bigger */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            width: 100%;
+            overflow-x: hidden;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            transition: 0.3s;
+        }
+        
+        .sidebar li:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .nav-group:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            list-style: none;
+        }
+        
+        .nav-group-label::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-group[open] .nav-group-label {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        
+        .nav-submenu {
+            list-style: none;
+            padding: 0 0 10px;
+        }
+        
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+            transition: 0.3s;
+        }
+        
+        .nav-submenu li:hover {
+            padding-left: 62px;
+        }
+        
+        .nav-submenu a {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+        
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 36px;
+            width: calc(100vw - 250px);
+            max-width: calc(100vw - 250px);
+            overflow-x: hidden;
+        }
+        
+        .hero-banner {
+            background: linear-gradient(135deg,
+            rgba(15,
+            61,
+            31,
+            0.88),
+            rgba(76,
+            175,
+            80,
+            0.76)),
+            url("{{ url_for('static', filename='images/green-agricultural-plots.jpg') }}") center/cover;
+            color: white;
+            padding: 32px;
+            border-radius: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 18px 35px rgba(30, 81, 40, 0.18);
+        }
+        
+        .hero-banner h2 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+        
+        .hero-banner p {
+            max-width: 760px;
+            line-height: 1.6;
+        }
+        
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .hero-btn_b {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        .hero-btn_b {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: 0.3s;
+        }
+        
+        .hero-btn_b:hover {
+            transform: scale(1.1);
+        }
+        
+        .panel,
+        .table-section {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .panel {
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+        
+        .filter-group {
+            min-width: 0;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .filter-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dfd2;
+            border-radius: 10px;
+            background: #fbfcfb;
+            min-width: 0;
+        }
+        
+        .filter-btn {
+            height: 46px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+        }
+        
+        .table-section {
+            overflow-x: auto;
+            width: 100%;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #edf2eb;
+            vertical-align: top;
+            word-break: break-word;
+        }
+        
+        tr:hover {
+            background: #cbe6be;
+        }
+        
+        footer {
+            background: linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                padding: 20px;
+                width: calc(100vw - 200px);
+                max-width: calc(100vw - 200px);
+            }
+            table {
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                display: block;
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                inset: 84px 0 0 0;
+            }
+            .sidebar-close {
+                display: block;
+            }
+            .content {
+                margin-left: 0;
+                padding: 16px;
+                width: 100%;
+                max-width: 100%;
+            }
+            header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .header-left,
+            .logo-section {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+            .logo-section>div:last-child {
+                min-width: 0;
+            }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .logo-section h1 {
+                font-size: 20px;
+                line-height: 1.05;
+                word-break: break-word;
+            }
+            .header-controls {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .user-badge {
+                max-width: 100px;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .menu-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+            .hero-banner h2 {
+                font-size: 28px;
+            }
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 420px) {
+            .logo-section h1 {
+                font-size: 18px;
+            }
+            .user-badge {
+                max-width: 82px;
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+            .logout-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">&#9776;</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div>
+                    <h1>THE GREAT CROP ESCAPE</h1>
+                </div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span>
+            <a href="/logout" class="logout-btn" id="logoutBtn">Logout</a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group" open>
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <section class="hero-banner">
+                <h2>Crop Variety Intelligence</h2>
+                <p>Select a crop name directly, or filter separately by season and soil type to compare crop details from the dataset in one table.</p>
+                <div class="hero-actions">
+                    <a href="/market-price" class="hero-btn_b">Market Price</a>
+                    <a href="/inter-crops" class="hero-btn_b">Inter Crops</a>
+                </div>
+            </section>
+
+            <div class="panel">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="cropName">Crop Name</label>
+                        <select id="cropName">
+                            <option value="">All Crop Names</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="soilType">Soil Type</label>
+                        <select id="soilType">
+                            <option value="">All Soil Types</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="seasonType">Season</label>
+                        <select id="seasonType">
+                            <option value="">All Seasons</option>
+                        </select>
+                    </div>
+                    <button class="filter-btn" onclick="renderCropTable()">Apply Filters</button>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Crop&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            <th>Growing Duration</th>
+                            <th>Avg Yield</th>
+                            <th>Fertilizer</th>
+                            <th>Irrigation Type</th>
+                            <th>&nbsp;&nbsp;&nbsp;Pesticides&nbsp;&nbsp;&nbsp;</th>
+                            <th>Cost of Cultivation</th>
+                            <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pests&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            <th>&nbsp;&nbsp;&nbsp;Diseases&nbsp;&nbsp;&nbsp;</th>
+                            <th>Control Measures</th>
+                            <th>Water Required</th>
+                            <th>Season</th>
+                            <th>Soil Type</th>
+                            <th>Harvest Season</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cropBody">
+                        <tr>
+                            <td colspan="14" style="text-align:center; padding:20px;">Loading crop data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p id="footerText">&copy; 2026 Agri Insights | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        let cropData = [];
+        let cropProtectionMap = {};
+
+        function normalize(value) {
+            return (value || '').toString().trim();
+        }
+
+        function normalizeCropKey(value) {
+            return normalize(value).split('(')[0].trim().toLowerCase();
+        }
+
+        function findCostOfCultivation(item) {
+            const costHeader = Object.keys(item).find(header =>
+                normalize(header).toLowerCase().includes('cost of cultivation')
+            );
+            return costHeader ? item[costHeader] : '';
+        }
+
+        function uniqueSortedValues(items, key) {
+            return [...new Set(items.map(item => normalize(item[key])).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b));
+        }
+
+        function populateSelect(selectId, values, defaultLabel) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = `<option value="">${defaultLabel}</option>` +
+                values.map(value => `<option value="${value}">${value}</option>`).join('');
+        }
+
+        function renderCropTable() {
+            const cropName = normalize(document.getElementById('cropName').value).toLowerCase();
+            const soilType = normalize(document.getElementById('soilType').value).toLowerCase();
+            const seasonType = normalize(document.getElementById('seasonType').value).toLowerCase();
+            const tbody = document.getElementById('cropBody');
+
+            const filtered = cropData.filter(item => {
+                const cropValue = normalize(item.market_crop_name || item.variety || item.crop_name).toLowerCase();
+                const soilValue = normalize(item.soil_type).toLowerCase();
+                const seasonValue = normalize(item.season).toLowerCase();
+                const cropMatch = !cropName || cropValue === cropName;
+                const soilMatch = !soilType || soilValue === soilType;
+                const seasonMatch = !seasonType || seasonValue === seasonType;
+                return cropMatch && soilMatch && seasonMatch;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px;">No crop varieties found for the selected filters.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr>
+                    <td>${normalize(item.market_crop_name || item.variety || item.crop_name) || '-'}</td>
+                    <td>${normalize(item.duration_days) ? `${item.duration_days} days` : '-'}</td>
+                    <td>${normalize(item.avg_yield) ? `${item.avg_yield} ton/ha` : '-'}</td>
+                    <td>${normalize(item.fertilizer || '-') || '-'}</td>
+                    <td>${normalize(item.irrigation_type) || '-'}</td>
+                    <td>${normalize((cropProtectionMap[normalizeCropKey(item.market_crop_name || item.variety || item.crop_name)] || {}).pesticides) || '-'}</td>
+                    <td>${normalize((cropProtectionMap[normalizeCropKey(item.market_crop_name || item.variety || item.crop_name)] || {}).cost_of_cultivation) || '-'}</td>
+                    <td>${normalize((cropProtectionMap[normalizeCropKey(item.market_crop_name || item.variety || item.crop_name)] || {}).pests) || '-'}</td>
+                    <td>${normalize((cropProtectionMap[normalizeCropKey(item.market_crop_name || item.variety || item.crop_name)] || {}).diseases) || '-'}</td>
+                    <td>${normalize((cropProtectionMap[normalizeCropKey(item.market_crop_name || item.variety || item.crop_name)] || {}).control_measures) || '-'}</td>
+                    <td>${normalize(item.water_requirement) || '-'}</td>
+                    <td>${normalize(item.season) || '-'}</td>
+                    <td>${normalize(item.soil_type) || '-'}</td>
+                    <td>${normalize(item.harvest_season) || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadCropDataset() {
+            const [response, protectionResponse] = await Promise.all([
+                fetch("{{ url_for('static', filename='data/crop_variety_data.json') }}"),
+                fetch("{{ url_for('static', filename='data/crop_protection_data.json') }}")
+            ]);
+            const data = await response.json();
+            const protectionData = await protectionResponse.json();
+            cropData = data.crop_varieties || data || [];
+            cropProtectionMap = (protectionData || []).reduce((map, item) => {
+                const key = normalizeCropKey(item.Crop);
+                if (!key) {
+                    return map;
+                }
+                map[key] = {
+                    pesticides: item.Pesticides,
+                    cost_of_cultivation: findCostOfCultivation(item),
+                    pests: item.Pests,
+                    diseases: item.Diseases,
+                    control_measures: item["Control Measures"]
+                };
+                return map;
+            }, {});
+
+            populateSelect('cropName', uniqueSortedValues(cropData.map(item => ({
+                crop_value: normalize(item.market_crop_name || item.variety || item.crop_name)
+            })), 'crop_value'), 'All Crop Names');
+            populateSelect('soilType', uniqueSortedValues(cropData, 'soil_type'), 'All Soil Types');
+            populateSelect('seasonType', uniqueSortedValues(cropData, 'season'), 'All Seasons');
+            renderCropTable();
+        }
+
+        window.addEventListener('load', () => {
+            loadCropDataset().catch(() => {
+                document.getElementById('cropBody').innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px;">Failed to load crop data.</td></tr>';
+            });
+        });
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html,
+        body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: #2d2d2d;
+            color: #183b1f;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+            background: linear-gradient(rgba(244, 249, 242, 0.863), rgba(244, 249, 242, 0.782)),
+            url("{{ url_for('static', filename='images/bluebg.jpeg') }}") center/cover fixed;
+        }
+        
+        header {
+            background: linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-left,
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            color: transparent;
+            font-size: 0;
+            flex-shrink: 0;
+        }
+        
+        .logo-section h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+        
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: white;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(6px);
+        }
+        
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        
+        .user-badge-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            /* IMPORTANT */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #a00;
+            border: 1px solid white;
+            transform: scale(1.1);
+            /* THIS makes it bigger */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            width: 100%;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            transition: 0.3s;
+        }
+        
+        .sidebar li:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .nav-group:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            list-style: none;
+        }
+        
+        .nav-group-label::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-group[open] .nav-group-label {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        
+        .nav-submenu {
+            list-style: none;
+            padding: 0 0 10px;
+        }
+        
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+            transition: 0.3s;
+        }
+        
+        .nav-submenu li:hover {
+            padding-left: 62px;
+        }
+        
+        .nav-submenu a {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+        
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 36px;
+            width: calc(100vw - 250px);
+            max-width: calc(100vw - 250px);
+        }
+        
+        .home-hero {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 24px;
+            background: linear-gradient(135deg,
+            rgba(15,
+            61,
+            31,
+            0.92),
+            rgba(76,
+            175,
+            80,
+            0.78)),
+            url("{{ url_for('static', filename='images/bluebg.jpeg') }}") center/cover no-repeat;
+            color: white;
+            padding: 34px;
+            border-radius: 22px;
+            margin-bottom: 30px;
+            box-shadow: 0 18px 38px rgba(15, 61, 31, 0.2);
+        }
+        
+        .home-hero h2,
+        .home-hero p,
+        .hero-stat-card strong,
+        .stat-label {
+            color: white;
+        }
+        
+        .home-hero h2 {
+            font-size: 40px;
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+        
+        .home-hero p {
+            max-width: 680px;
+            margin-bottom: 22px;
+            font-size: 16px;
+            opacity: 0.94;
+        }
+        
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .hero-btn_b {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        .hero-btn_b {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: 0.3s;
+        }
+        
+        .hero-btn_b:hover {
+            transform: scale(1.1);
+        }
+        
+        .hero-stats {
+            display: grid;
+            gap: 14px;
+            align-content: center;
+        }
+        
+        .hero-stat-card {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 18px;
+        }
+        
+        .stat-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.82;
+        }
+        
+        #homeTitle {
+            display: none;
+        }
+        
+        .slideshow {
+            width: 100%;
+            height: 400px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+        }
+        
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .slide-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .slide-content h3 {
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+        
+        .card,
+        .schemes {
+            background: rgba(255, 255, 255, 0.97);
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+            margin-bottom: 30px;
+        }
+        
+        .card h3,
+        .schemes h3 {
+            color: #1e5128;
+            margin-bottom: 20px;
+        }
+        
+        .schemes h3 {
+            text-align: center;
+            font-size: 34px;
+            margin-bottom: 36px;
+        }
+        
+        .schemes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        
+        .scheme-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            border-left: 5px solid #4caf50;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+        
+        .scheme-card:hover {
+            background: #e8f5e9;
+            transform: translateY(-5px);
+        }
+        
+        .scheme-card h4 {
+            color: #1e5128;
+            margin-bottom: 10px;
+        }
+        
+        .scheme-card p {
+            color: #555;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .scheme-card a {
+            color: #4caf50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .post-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .post-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #4caf50;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+        
+        .post-item.adviser-post {
+            border-left-color: #ff9800;
+        }
+        
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .post-author {
+            font-weight: bold;
+            color: #1e5128;
+        }
+        
+        .post-role {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+        
+        .post-role.adviser {
+            background: #ff9800;
+        }
+        
+        .post-time {
+            font-size: 12px;
+            color: #999;
+            width: 100%;
+        }
+        
+        .post-content {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .post-action-btn,
+        .btn,
+        .post-form button {
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .post-action-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 6px 12px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        
+        .edit-post-btn {
+            background: #f0b429;
+            color: #16311c;
+        }
+        
+        .delete-post-btn {
+            background: #d32f2f;
+            color: white;
+        }
+        
+        .btn,
+        .post-form button {
+            padding: 10px 20px;
+            font-size: 14px;
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+            color: white;
+        }
+        
+        footer {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                padding: 20px;
+                width: calc(100vw - 200px);
+                max-width: calc(100vw - 200px);
+            }
+            .home-hero {
+                grid-template-columns: 1fr;
+                padding: 24px;
+            }
+            .home-hero h2 {
+                font-size: 30px;
+            }
+            .slideshow {
+                height: 280px;
+            }
+            .slide-content h3 {
+                font-size: 18px;
+            }
+            .card,
+            .schemes {
+                padding: 18px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                display: block;
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                inset: 84px 0 0 0;
+            }
+            .sidebar-close {
+                display: block;
+            }
+            .content {
+                margin-left: 0;
+                padding: 16px;
+                width: 100%;
+                max-width: 100%;
+            }
+            header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .header-left,
+            .logo-section {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+            .logo-section>div:last-child {
+                min-width: 0;
+            }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .logo-section h1 {
+                font-size: 20px;
+                line-height: 1.05;
+                word-break: break-word;
+            }
+            .header-controls {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .user-badge {
+                max-width: 100px;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .menu-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+            .home-hero h2 {
+                font-size: 24px;
+            }
+            .slideshow {
+                height: 200px;
+            }
+            .slide-content h3 {
+                font-size: 14px;
+            }
+        }
+        
+        @media (max-width: 420px) {
+            .logo-section h1 {
+                font-size: 18px;
+            }
+            .user-badge {
+                max-width: 82px;
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+            .logout-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div>
+                    <h1>THE GREAT CROP ESCAPE</h1>
+                </div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span>
+            <a href="/logout" class="logout-btn" id="logoutBtn">Logout</a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <div data-user-id="{{ current_user.id if current_user else '' }}" data-user-name="{{ current_user.name if current_user else '' }}" data-user-role="{{ current_user.role if current_user else '' }}" style="display: none;"></div>
+
+            <section class="home-hero">
+                <div class="hero-copy">
+
+                    <h2>Welcome to your farm command center</h2>
+                    <p>Track crops, explore schemes, watch the market, and get guidance from one place built for daily farm decisions.</p>
+                    <div class="hero-actions">
+                        <a href="/dashboard" class="hero-btn_b">Open Dashboard</a>
+                        <a href="#schemesSection" class="hero-btn_b">Government Schemes</a>
+                        <a href="/personal-details" class="hero-btn_b">Personal Details</a>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat-card">
+                        <span class="stat-label">Key Feature</span>
+                        <strong>Crop dashboard with weekly updates and cost tracking</strong>
+                    </div>
+                    <div class="hero-stat-card">
+                        <span class="stat-label">Key Feature</span>
+                        <strong>Government schemes, adviser posts, and farming guidance</strong>
+                    </div>
+                    <div class="hero-stat-card">
+                        <span class="stat-label">Key Feature</span>
+                        <strong>Weather, market prices, crop variety, and chatbot support</strong>
+                    </div>
+                </div>
+            </section>
+
+            <h2 id="homeTitle">Home</h2>
+
+            <div class="slideshow" id="slideshow">
+                <div class="slide" style="background-image: url('{{ url_for('static', filename='images/farmdashboard.jpg') }}')">
+                    <div class="slide-content">
+                        <h3 id="slide1">Crop Details Dashboard - Track crop records, updates, and cost in one place</h3>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('{{ url_for('static', filename='images/crop.webp') }}')">
+                    <div class="slide-content">
+                        <h3 id="slide2">Crop Variety - Explore crop details, yield, pests, diseases, and control measures</h3>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('{{ url_for('static', filename='images/smart-farming.jpg') }}')">
+                    <div class="slide-content">
+                        <h3 id="slide3">Crop Highlight - Estimate revenue and compare profitable crop alternatives</h3>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('{{ url_for('static', filename='images/drought.jpg') }}')">
+                    <div class="slide-content">
+                        <h3 id="slide4">Weather - Check forecast conditions and weather-based crop guidance</h3>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('{{ url_for('static', filename='images/vegetable.jpg') }}')">
+                    <div class="slide-content">
+                        <h3 id="slide5">Market Price - Review your district overview, crop trends, and average prices</h3>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('{{ url_for('static', filename='images/chatbot.jpg') }}')">
+                    <div class="slide-content">
+                        <h3 id="slide6">Chat Bot - Get farming support, quick answers, and adviser-style help</h3>
+                    </div>
+                </div>
+            </div>
+
+            <section class="schemes" id="schemesSection">
+                <h3 id="schemesTitle">Indian Government Schemes for Farmers</h3>
+                <div class="schemes-grid">
+                    <div class="scheme-card">
+                        <h4>PM-KISAN</h4>
+                        <p id="scheme1Text">₹6,000 yearly financial support directly to farmers</p>
+                        <a href="https://pmkisan.gov.in/" target="_blank" id="scheme1Link">Learn More →</a></div>
+                    <div class="scheme-card">
+                        <h4 id="scheme2Title">Pradhan Mantri Fasal Bima Yojana</h4>
+                        <p id="scheme2Text">Crop insurance scheme with premium subsidy</p>
+                        <a href="https://pmfby.gov.in/" target="_blank" id="scheme2Link">Learn More →</a></div>
+                    <div class="scheme-card">
+                        <h4 id="scheme3Title">Soil Health Card Scheme</h4>
+                        <p id="scheme3Text">Free soil testing and health card distribution</p>
+                        <a href="https://soilhealth.dac.gov.in/" target="_blank" id="scheme3Link">Learn More →</a></div>
+                    <div class="scheme-card">
+                        <h4 id="scheme4Title">TN Free Electricity</h4>
+                        <p id="scheme4Text">Free electricity for agricultural pump sets</p>
+                        <a href="https://www.tnagrisnet.tn.gov.in/" target="_blank" id="scheme4Link">Learn More →</a></div>
+                    <div class="scheme-card">
+                        <h4 id="scheme5Title">Collective Farming Scheme</h4>
+                        <p id="scheme5Text">Support for Farmer Producer Groups and shared farming resources</p>
+                        <a href="https://www.tnagrisnet.tn.gov.in/home/schemes/" target="_blank" id="scheme5Link">Learn More →</a></div>
+                    <div class="scheme-card">
+                        <h4 id="scheme6Title">Cold Storage Subsidy Scheme</h4>
+                        <p id="scheme6Text">Support for cold storage units for vegetables, fruits, flowers, and dairy products</p>
+                        <a href="https://www.tnhorticulture.tn.gov.in/" target="_blank" id="scheme6Link">Learn More →</a></div>
+                </div>
+            </section>
+
+            <div class="card" id="postSection" style="display: none;">
+                <h3 id="postTitle">Post Updates & Advice</h3>
+                <button class="btn btn-primary" onclick="togglePostForm()" id="postInfoBtn">+ Post Information</button>
+                <div class="post-form" id="postForm" style="display: none; margin-top: 20px;">
+                    <textarea id="postContent" placeholder="Share your farming updates, news, or advice..."></textarea>
+                    <button class="btn btn-primary" onclick="submitPost()" style="margin-top: 10px;">Post</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 id="postsTitle">Latest Updates from Advisers</h3>
+                <div id="postsFeed">
+                    <p id="noPosts">No posts yet. Check back soon!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p id="footerText">© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        let slides = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            slides = document.querySelectorAll('.slide');
+            const userDataDiv = document.querySelector('[data-user-id]');
+            const userRole = userDataDiv ? userDataDiv.dataset.userRole : null;
+            if (userRole === 'adviser') {
+                document.getElementById('postSection').style.display = 'block';
+            }
+            if (slides.length > 0) {
+                slides[0].style.display = 'block';
+                setTimeout(showSlides, 5000);
+            }
+            loadGovernmentNews();
+            loadPosts();
+        });
+
+        function showSlides() {
+            if (slides.length === 0) return;
+            slides.forEach(slide => slide.style.display = 'none');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].style.display = 'block';
+            setTimeout(showSlides, 5000);
+        }
+
+        function loadGovernmentNews() {
+            const newsList = document.getElementById('newsList');
+            if (!newsList || typeof governmentNews === 'undefined') return;
+            const news = governmentNews.en || [];
+            newsList.innerHTML = news.map(item => `
+                <div class="news-item ${item.category.toLowerCase() === 'scheme' ? 'scheme' : ''}">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                        <span style="font-size:24px">${item.icon}</span>
+                        <h4 style="margin:0">${item.title}</h4>
+                    </div>
+                    <span class="news-badge ${item.category.toLowerCase() === 'scheme' ? 'scheme' : item.urgent ? 'urgent' : ''}">${item.category}</span>
+                    <p>${item.description}</p>
+                </div>
+            `).join('');
+        }
+
+        function togglePostForm() {
+            const form = document.getElementById('postForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function submitPost() {
+            const content = document.getElementById('postContent').value.trim();
+            if (!content) {
+                alert('Please enter some content');
+                return;
+            }
+            try {
+                const response = await fetch('/api/create-post', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content
+                    })
+                });
+                if (response.ok) {
+                    document.getElementById('postContent').value = '';
+                    document.getElementById('postForm').style.display = 'none';
+                    loadPosts();
+                    alert('Post created successfully!');
+                } else {
+                    alert('Failed to post');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function loadPosts() {
+            try {
+                const response = await fetch('/api/get-posts');
+                const data = await response.json();
+                const posts = data.posts || [];
+                const feed = document.getElementById('postsFeed');
+                if (posts.length === 0) {
+                    feed.innerHTML = '<p id="noPosts">No posts yet. Check back soon!</p>';
+                    return;
+                }
+                feed.innerHTML = posts.map(post => `
+                    <div class="post-item ${post.author_role === 'adviser' ? 'adviser-post' : ''}" data-post-id="${post.id}">
+                        <div class="post-header">
+                            <div>
+                                <span class="post-author">${post.author}</span>
+                                <span class="post-role ${post.author_role === 'adviser' ? 'adviser' : ''}">${post.author_role}</span>
+                            </div>
+                            ${post.can_edit || post.can_delete ? `
+                                <div class="post-actions">
+                                    ${post.can_edit ? `<button class="post-action-btn edit-post-btn" onclick="editPost(${post.id})">Edit</button>` : ''}
+                                    ${post.can_delete ? `<button class="post-action-btn delete-post-btn" onclick="deletePost(${post.id})">Delete</button>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="post-time">${post.created_at}</div>
+                        <div class="post-content">${post.content}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function deletePost(postId) {
+            if (!confirm('Delete this post?')) return;
+            try {
+                await fetch(`/api/post/${postId}`, { method: 'DELETE' });
+                loadPosts();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function editPost(postId) {
+            const postCard = document.querySelector(`[data-post-id="${postId}"] .post-content`);
+            const currentContent = postCard ? postCard.textContent.trim() : '';
+            const updatedContent = prompt('Edit your post:', currentContent);
+
+            if (updatedContent === null) return;
+            if (!updatedContent.trim()) {
+                alert('Post content cannot be empty.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/post/${postId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content: updatedContent.trim()
+                    })
+                });
+
+                if (!response.ok) {
+                    const result = await response.json();
+                    throw new Error(result.error || 'Failed to update post');
+                }
+
+                loadPosts();
+            } catch (error) {
+                alert(error.message || 'Failed to update post.');
+            }
+        }
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Details | The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: #f4f9f2;
+            color: #183b1f;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+            overflow-x: hidden;
+            background: linear-gradient(rgba(244, 249, 242, 0.863), rgba(244, 249, 242, 0.782)),
+            url("{{ url_for('static', filename='images/homebg.jpg') }}") center/cover fixed;
+        }
+        
+        header {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .2);
+        }
+        
+        .header-left,
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+        }
+        
+        .logo-section h1 {
+            font-size: 30px;
+            color: white;
+        }
+        
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .12);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: white;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(6px);
+        }
+        
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        
+        .user-badge-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            /* IMPORTANT */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #a00;
+            border: 1px solid white;
+            transform: scale(1.1);
+            /* THIS makes it bigger */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, rgb(30, 82, 41) 0%, rgb(45, 138, 63) 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, .12);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+            transition: .3s;
+        }
+        
+        .sidebar li:hover {
+            background: rgba(255, 255, 255, .1);
+            padding-left: 30px;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .nav-group:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            list-style: none;
+        }
+        
+        .nav-group-label::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-group[open] .nav-group-label {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        
+        .nav-submenu {
+            list-style: none;
+            padding: 0 0 10px;
+        }
+        
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+            transition: 0.3s;
+        }
+        
+        .nav-submenu li:hover {
+            padding-left: 62px;
+        }
+        
+        .nav-submenu a {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+        
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 36px;
+            width: calc(100vw - 250px);
+            max-width: calc(100vw - 250px);
+        }
+        
+        .profile-page {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+        
+        .profile-hero,
+        .profile-card,
+        .panel {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, .08);
+        }
+        
+        .profile-hero {
+            background: linear-gradient(135deg,
+            rgba(15,
+            61,
+            31,
+            .92),
+            rgba(76,
+            175,
+            80,
+            .78)),
+            url("{{ url_for('static', filename='images/homebg.jpg') }}") center/cover no-repeat;
+            color: white;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        
+        .profile-hero h2,
+        .profile-hero p {
+            color: white;
+        }
+        
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        
+        .profile-card,
+        .panel {
+            padding: 24px;
+        }
+        
+        .profile-card {
+            position: sticky;
+            top: 108px;
+        }
+        
+        .profile-photo-wrap {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .profile-photo,
+        .profile-photo-placeholder {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            margin: 0 auto;
+        }
+        
+        .profile-photo {
+            object-fit: cover;
+            border: 5px solid #e4f2e4;
+            background: #f1f5f1;
+        }
+        
+        .profile-photo-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            color: #1e5128;
+            background: linear-gradient(135deg, #eef6ee, #dcefdc);
+            border: 5px solid #e4f2e4;
+        }
+        
+        .photo-upload-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: #1e5128;
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        
+        .photo-upload-label input {
+            display: none;
+        }
+        
+        .profile-summary {
+            display: grid;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .summary-row {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #f6fbf6;
+        }
+        
+        .summary-label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: #68816d;
+            margin-bottom: 4px;
+        }
+        
+        .summary-value {
+            color: #123b1c;
+            font-weight: 700;
+        }
+        
+        .profile-main {
+            display: grid;
+            gap: 24px;
+        }
+        
+        .section-title {
+            margin-bottom: 18px;
+        }
+        
+        .section-title p {
+            margin-top: 6px;
+            color: #5d7062;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+        
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #23472b;
+        }
+        
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d6e3d6;
+            border-radius: 12px;
+            background: #fcfefc;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        textarea {
+            resize: vertical;
+        }
+        
+        .form-note {
+            font-size: 12px;
+            color: #6a7f6f;
+            margin-top: 6px;
+        }
+        
+        .button-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .btn-primary,
+        .btn-secondary,
+        .btn-danger,
+        .btn-logout {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e5128, #48a74b);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #eef6ee;
+            color: #1e5128;
+        }
+        
+        .btn-logout {
+            background: #f4b83f;
+            color: #183b1f;
+        }
+        
+        .btn-danger {
+            background: #d32f2f;
+            color: white;
+        }
+        
+        .password-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        .danger-copy {
+            color: #6b4a4a;
+            margin-bottom: 18px;
+        }
+        
+        .status-message {
+            display: none;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .status-message.success {
+            display: block;
+            background: #e8f7ea;
+            color: #1f6a30;
+        }
+        
+        .status-message.error {
+            display: block;
+            background: #fdeceb;
+            color: #a02c2c;
+        }
+        
+        footer {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        
+        @media (max-width: 980px) {
+            .profile-layout,
+            .password-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-card {
+                position: static;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                padding: 20px;
+                width: calc(100vw - 200px);
+                max-width: calc(100vw - 200px);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                display: block;
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform .3s ease;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                inset: 84px 0 0 0;
+            }
+            .sidebar-close {
+                display: block;
+            }
+            .content {
+                margin-left: 0;
+                padding: 16px;
+                width: 100%;
+                max-width: 100%;
+            }
+            header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .header-left,
+            .logo-section {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+            .logo-section>div:last-child {
+                min-width: 0;
+            }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .logo-section h1 {
+                font-size: 20px;
+                line-height: 1.05;
+                word-break: break-word;
+            }
+            .header-controls {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .user-badge {
+                max-width: 100px;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .menu-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+        }
+        
+        @media (max-width: 420px) {
+            .logo-section h1 {
+                font-size: 18px;
+            }
+            .user-badge {
+                max-width: 82px;
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+            .logout-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div>
+                    <h1>THE GREAT CROP ESCAPE</h1>
+                </div>
+            </div>
+        </div>
+        <div class="header-controls"><span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span><a href="/logout" class="logout-btn" id="logoutBtn">Logout</a></div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <div class="profile-page">
+                <section class="profile-hero">
+                    <h2>Personal Details</h2>
+                    <p>Manage your profile, land details, farming preferences, password, and account settings from one place.</p>
+                </section>
+
+                <div class="profile-layout">
+                    <aside class="profile-card">
+                        <div class="profile-photo-wrap">
+                            {% if current_user and current_user.profile_photo %}
+                            <img src="{{ url_for('static', filename=current_user.profile_photo) }}" alt="Profile photo" class="profile-photo" id="profilePreview"> {% else %}
+                            <div class="profile-photo-placeholder" id="profilePlaceholder">📷</div>
+                            <img src="" alt="Profile photo" class="profile-photo" id="profilePreview" style="display:none;"> {% endif %}
+                            <label class="photo-upload-label">Upload Photo<input type="file" id="profilePhoto" accept=".png,.jpg,.jpeg,.webp,.gif"></label>
+                        </div>
+                        <h3 id="summaryName">{{ current_user.name if current_user else 'User' }}</h3>
+                        <p class="profile-meta" id="summaryRole">{{ (current_user.role or 'farmer')|title if current_user else 'Farmer' }}</p>
+                        <div class="profile-summary">
+                            <div class="summary-row"><span class="summary-label">Email</span><span class="summary-value" id="summaryEmail">{{ current_user.email if current_user else '-' }}</span></div>
+                            <div class="summary-row"><span class="summary-label">Phone</span><span class="summary-value" id="summaryPhone">{{ current_user.phone if current_user else '-' }}</span></div>
+                            <div class="summary-row"><span class="summary-label">District</span><span class="summary-value" id="summaryLocation">{{ current_user.district or current_user.location or '-' if current_user else '-' }}</span></div>
+                            <div class="summary-row"><span class="summary-label">Preferred Season</span><span class="summary-value" id="summarySeason">{{ current_user.season or '-' if current_user else '-' }}</span></div>
+                            <div class="summary-row"><span class="summary-label">Farm Size</span><span class="summary-value" id="summaryFarmSize">{% if current_user and current_user.farm_size is not none %}{{ current_user.farm_size }} {{ current_user.farm_size_unit or 'acres' }}{% else %}-{% endif %}</span></div>
+                        </div>
+                    </aside>
+
+                    <div class="profile-main">
+                        <section class="panel">
+                            <div class="section-title">
+                                <h3>Personal Information</h3>
+                                <p>All fields here are editable. Update your personal, farm, and seasonal preferences anytime.</p>
+                            </div>
+                            <form id="profileForm">
+                                <div class="form-grid">
+                                    <div><label for="name">Full Name</label><input type="text" id="name" name="name" value="{{ current_user.name if current_user else '' }}" required></div>
+                                    <div><label for="email">Email</label><input type="email" id="email" name="email" value="{{ current_user.email if current_user else '' }}" required></div>
+                                    <div><label for="phone">Phone Number</label><input type="tel" id="phone" name="phone" maxlength="10" value="{{ current_user.phone if current_user else '' }}" required></div>
+                                    <div><label for="role">Role</label><select id="role" name="role" required>{% set current_role = (current_user.role if current_user else 'farmer') %}<option value="farmer" {% if current_role == 'farmer' %}selected{% endif %}>Farmer</option><option value="buyer" {% if current_role == 'buyer' %}selected{% endif %}>Buyer</option><option value="seller" {% if current_role == 'seller' %}selected{% endif %}>Seller</option><option value="admin" {% if current_role == 'admin' %}selected{% endif %}>Admin</option><option value="adviser" {% if current_role == 'adviser' %}selected{% endif %}>Adviser</option></select></div>
+                                    <div><label for="state">State</label><input type="text" id="state" name="state" value="{{ current_user.state or '' if current_user else '' }}"></div>
+                                    <div><label for="district">District</label><input type="text" id="district" name="district" value="{{ current_user.district or '' if current_user else '' }}"></div>
+                                    <div><label for="village">Village</label><input type="text" id="village" name="village" value="{{ current_user.village or '' if current_user else '' }}"></div>
+                                    <div><label for="pincode">Pincode</label><input type="text" id="pincode" name="pincode" maxlength="10" value="{{ current_user.pincode or '' if current_user else '' }}"></div>
+                                    <div><label for="farm_size">Farm Size</label><input type="number" id="farm_size" name="farm_size" step="0.01" min="0" value="{{ current_user.farm_size if current_user and current_user.farm_size is not none else '' }}"></div>
+                                    <div><label for="farm_size_unit">Farm Size Unit</label><select id="farm_size_unit" name="farm_size_unit"><option value="acres" {% if not current_user or current_user.farm_size_unit == 'acres' %}selected{% endif %}>Acres</option><option value="hectares" {% if current_user and current_user.farm_size_unit == 'hectares' %}selected{% endif %}>Hectares</option></select></div>
+                                    <div><label for="soil_type">Soil Type</label><select id="soil_type" name="soil_type">{% set current_soil = current_user.soil_type if current_user else '' %}<option value="">Select Soil Type</option><option value="Clay" {% if current_soil == 'Clay' %}selected{% endif %}>Clay</option><option value="Sandy" {% if current_soil == 'Sandy' %}selected{% endif %}>Sandy</option><option value="Loamy" {% if current_soil == 'Loamy' %}selected{% endif %}>Loamy</option></select></div>
+                                    <div><label for="water_source">Water Source</label><select id="water_source" name="water_source">{% set current_water = current_user.water_source if current_user else '' %}<option value="">Select Water Source</option><option value="Rain-fed" {% if current_water == 'Rain-fed' %}selected{% endif %}>Rain-fed</option><option value="Borewell" {% if current_water == 'Borewell' %}selected{% endif %}>Borewell</option><option value="Canal" {% if current_water == 'Canal' %}selected{% endif %}>Canal</option></select></div>
+                                    <div><label for="irrigation_method">Irrigation Method</label><select id="irrigation_method" name="irrigation_method">{% set current_irrigation = current_user.irrigation_method if current_user else '' %}<option value="">Select Irrigation Method</option><option value="Drip" {% if current_irrigation == 'Drip' %}selected{% endif %}>Drip</option><option value="Sprinkler" {% if current_irrigation == 'Sprinkler' %}selected{% endif %}>Sprinkler</option><option value="Traditional" {% if current_irrigation == 'Traditional' %}selected{% endif %}>Traditional</option></select></div>
+                                    <div><label for="season">Preferred Season</label><select id="season" name="season">{% set current_season = current_user.season if current_user else '' %}<option value="">Select Season</option><option value="Kharif" {% if current_season == 'Kharif' %}selected{% endif %}>Kharif</option><option value="Rabi" {% if current_season == 'Rabi' %}selected{% endif %}>Rabi</option><option value="Summer" {% if current_season == 'Summer' %}selected{% endif %}>Summer</option></select></div>
+                                    <div><label for="profession">Profession / Focus</label><input type="text" id="profession" name="profession" value="{{ current_user.profession or '' if current_user else '' }}" placeholder="Example: Farmer, Trader, Adviser"></div>
+                                    <div class="form-group-full"><label for="preferred_crops">Preferred Crops</label><textarea id="preferred_crops" name="preferred_crops" rows="4" placeholder="Example: Paddy, Maize, Groundnut">{{ current_user.preferred_crops or '' if current_user else '' }}</textarea>
+                                        <div class="form-note">You can enter one crop or a comma-separated list.</div>
+                                    </div>
+                                </div>
+                                <div class="button-row"><button type="submit" class="btn-primary">Save Personal Details</button><button type="button" class="btn-secondary" onclick="document.getElementById('profileForm').reset()">Reset Changes</button></div>
+                                <div class="status-message" id="profileStatus"></div>
+                            </form>
+                        </section>
+
+                        <section class="panel">
+                            <div class="section-title">
+                                <h3>Change Password</h3>
+                                <p id="passwordHelpText">Use your current password once, then set and confirm a new one.</p>
+                            </div>
+                            <div id="recoveryOtpPanel" class="hidden">
+                                <div class="button-row"><button type="button" class="btn-secondary" id="sendRecoveryOtpBtn">Send OTP</button></div>
+                                <div class="password-grid hidden" id="recoveryOtpGrid">
+                                    <div><label for="recovery_otp">Enter OTP</label><input type="text" id="recovery_otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+                                </div>
+                                <div class="button-row hidden" id="verifyRecoveryOtpRow"><button type="button" class="btn-primary" id="verifyRecoveryOtpBtn">Verify OTP</button></div>
+                            </div>
+                            <form id="passwordForm">
+                                <div class="password-grid">
+                                    <div id="oldPasswordField"><label for="old_password">Current Password</label><input type="password" id="old_password" name="old_password" required></div>
+                                    <div class="new-password-field"><label for="new_password">New Password</label><input type="password" id="new_password" name="new_password" required></div>
+                                    <div class="new-password-field"><label for="confirm_password">Confirm New Password</label><input type="password" id="confirm_password" name="confirm_password" required></div>
+                                </div>
+                                <div class="button-row"><button type="submit" class="btn-primary">Update Password</button></div>
+                                <div class="status-message" id="passwordStatus"></div>
+                            </form>
+                        </section>
+
+                        <section class="panel">
+                            <div class="section-title">
+                                <h3>Account Actions</h3>
+                                <p class="danger-copy">You can log out at any time. Deleting the account permanently removes profile data, crops, and posts attached to this user.</p>
+                            </div>
+                            <div class="button-row"><a href="/logout" class="btn-logout">Logout</a><button type="button" class="btn-danger" id="deleteAccountBtn">Delete Account</button></div>
+                            <div class="status-message" id="dangerStatus"></div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p id="footerText">© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        const profileForm = document.getElementById('profileForm');
+        const passwordForm = document.getElementById('passwordForm');
+        const profileStatus = document.getElementById('profileStatus');
+        const passwordStatus = document.getElementById('passwordStatus');
+        const dangerStatus = document.getElementById('dangerStatus');
+        const profilePhotoInput = document.getElementById('profilePhoto');
+        const profilePreview = document.getElementById('profilePreview');
+        const profilePlaceholder = document.getElementById('profilePlaceholder');
+        const passwordHelpText = document.getElementById('passwordHelpText');
+        const recoveryOtpPanel = document.getElementById('recoveryOtpPanel');
+        const recoveryOtpGrid = document.getElementById('recoveryOtpGrid');
+        const verifyRecoveryOtpRow = document.getElementById('verifyRecoveryOtpRow');
+        const oldPasswordField = document.getElementById('oldPasswordField');
+        const oldPasswordInput = document.getElementById('old_password');
+        const newPasswordFields = document.querySelectorAll('.new-password-field');
+        let passwordRecoveryMode = false;
+        let recoveryOtpVerified = false;
+
+        function setStatus(element, message, type) {
+            element.className = `status-message ${type}`;
+            element.textContent = message;
+        }
+
+        function clearStatus(element) {
+            element.className = 'status-message';
+            element.textContent = '';
+        }
+
+        function setButtonLoading(button, isLoading, loadingText, defaultText) {
+            button.disabled = isLoading;
+            button.textContent = isLoading ? loadingText : defaultText;
+        }
+
+        function setRecoveryPasswordFieldsVisible(isVisible) {
+            newPasswordFields.forEach(field => field.classList.toggle('hidden', !isVisible));
+            passwordForm.querySelector('button[type="submit"]').classList.toggle('hidden', !isVisible);
+            document.getElementById('new_password').required = isVisible;
+            document.getElementById('confirm_password').required = isVisible;
+        }
+
+        async function configurePasswordRecoveryMode() {
+            try {
+                const response = await fetch('/api/password-recovery/status');
+                if (!response.ok) return;
+                const result = await response.json();
+
+                passwordRecoveryMode = Boolean(result.recovery_mode);
+                recoveryOtpVerified = Boolean(result.otp_verified);
+
+                if (!passwordRecoveryMode) return;
+
+                passwordHelpText.textContent = 'Send an OTP to your registered email, verify it, then create a new password.';
+                recoveryOtpPanel.classList.remove('hidden');
+                oldPasswordField.classList.add('hidden');
+                oldPasswordInput.required = false;
+                oldPasswordInput.value = '';
+                setRecoveryPasswordFieldsVisible(recoveryOtpVerified);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', configurePasswordRecoveryMode);
+
+        document.getElementById('sendRecoveryOtpBtn').addEventListener('click', async function() {
+            clearStatus(passwordStatus);
+            setButtonLoading(this, true, 'Sending OTP...', 'Send OTP');
+
+            try {
+                const response = await fetch('/api/password-recovery/send-otp', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Unable to send OTP.');
+                recoveryOtpGrid.classList.remove('hidden');
+                verifyRecoveryOtpRow.classList.remove('hidden');
+                setRecoveryPasswordFieldsVisible(false);
+                document.getElementById('recovery_otp').focus();
+                setStatus(passwordStatus, result.message || 'OTP sent to your registered email address.', 'success');
+            } catch (error) {
+                setStatus(passwordStatus, error.message || 'Unable to send OTP.', 'error');
+            } finally {
+                setButtonLoading(this, false, 'Sending OTP...', 'Send OTP');
+            }
+        });
+
+        document.getElementById('verifyRecoveryOtpBtn').addEventListener('click', async function() {
+            clearStatus(passwordStatus);
+            const otp = document.getElementById('recovery_otp').value.trim();
+            if (!otp) {
+                setStatus(passwordStatus, 'Invalid OTP. Please try again later.', 'error');
+                return;
+            }
+
+            setButtonLoading(this, true, 'Verifying...', 'Verify OTP');
+
+            try {
+                const response = await fetch('/api/password-recovery/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ otp })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Invalid OTP. Please try again later.');
+                recoveryOtpVerified = true;
+                setRecoveryPasswordFieldsVisible(true);
+                document.getElementById('new_password').focus();
+                setStatus(passwordStatus, result.message || 'OTP verified successfully.', 'success');
+            } catch (error) {
+                setStatus(passwordStatus, 'Invalid OTP. Please try again later.', 'error');
+            } finally {
+                setButtonLoading(this, false, 'Verifying...', 'Verify OTP');
+            }
+        });
+
+        function refreshSummaryFromForm() {
+            document.getElementById('summaryName').textContent = document.getElementById('name').value || 'User';
+            document.getElementById('summaryRole').textContent = document.getElementById('role').value ? document.getElementById('role').value.charAt(0).toUpperCase() + document.getElementById('role').value.slice(1) : 'Farmer';
+            document.getElementById('summaryEmail').textContent = document.getElementById('email').value || '-';
+            document.getElementById('summaryPhone').textContent = document.getElementById('phone').value || '-';
+            const district = document.getElementById('district').value || '-';
+            document.getElementById('summaryLocation').textContent = district;
+            document.getElementById('summarySeason').textContent = document.getElementById('season').value || '-';
+            const farmSize = document.getElementById('farm_size').value;
+            const farmUnit = document.getElementById('farm_size_unit').value;
+            document.getElementById('summaryFarmSize').textContent = farmSize ? `${farmSize} ${farmUnit}` : '-';
+        }
+
+        profilePhotoInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const objectUrl = URL.createObjectURL(file);
+            profilePreview.src = objectUrl;
+            profilePreview.style.display = 'block';
+            if (profilePlaceholder) profilePlaceholder.style.display = 'none';
+        });
+
+        profileForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            clearStatus(profileStatus);
+            const formData = new FormData(profileForm);
+            const photo = profilePhotoInput.files[0];
+            if (photo) formData.append('profile_photo', photo);
+            try {
+                const response = await fetch('/api/update-profile', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Failed to save profile');
+                refreshSummaryFromForm();
+                setStatus(profileStatus, result.message || 'Profile updated successfully.', 'success');
+            } catch (error) {
+                setStatus(profileStatus, error.message || 'Failed to save profile.', 'error');
+            }
+        });
+
+        passwordForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            clearStatus(passwordStatus);
+            const payload = {
+                new_password: document.getElementById('new_password').value,
+                confirm_password: document.getElementById('confirm_password').value
+            };
+            if (!passwordRecoveryMode) {
+                payload.old_password = document.getElementById('old_password').value;
+            } else if (!recoveryOtpVerified) {
+                setStatus(passwordStatus, 'Invalid OTP. Please try again later.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(passwordRecoveryMode ? '/api/password-recovery/update-password' : '/api/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Failed to update password');
+                passwordForm.reset();
+                if (passwordRecoveryMode) {
+                    passwordRecoveryMode = false;
+                    recoveryOtpVerified = false;
+                    recoveryOtpPanel.classList.add('hidden');
+                    oldPasswordField.classList.remove('hidden');
+                    oldPasswordInput.required = true;
+                    setRecoveryPasswordFieldsVisible(true);
+                    passwordHelpText.textContent = 'Use your current password once, then set and confirm a new one.';
+                }
+                setStatus(passwordStatus, result.message || 'Password updated successfully.', 'success');
+            } catch (error) {
+                setStatus(passwordStatus, error.message || 'Failed to update password.', 'error');
+            }
+        });
+
+        document.getElementById('deleteAccountBtn').addEventListener('click', async function() {
+            clearStatus(dangerStatus);
+            if (!confirm('Delete your account permanently? This cannot be undone.')) return;
+            try {
+                const response = await fetch('/api/delete-account', {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Failed to delete account');
+                setStatus(dangerStatus, result.message || 'Account deleted successfully.', 'success');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 800);
+            } catch (error) {
+                setStatus(dangerStatus, error.message || 'Failed to delete account.', 'error');
+            }
+        });
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+
+        refreshSummaryFromForm();
+    </script>
+</body>
+
+</html>

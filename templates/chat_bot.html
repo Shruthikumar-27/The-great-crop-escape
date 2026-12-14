@@ -1,0 +1,1097 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-top: 84px;
+            overflow-x: hidden;
+            background: linear-gradient(rgba(244, 249, 242, 0.863), rgba(244, 249, 242, 0.782)),
+            url("{{ url_for('static', filename='images/smart-farming.jpg') }}") center/cover fixed;
+        }
+        /* HEADER */
+        
+        header {
+            background: linear-gradient(155deg, #1e5128f5 10%, #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+            color: transparent;
+            font-size: 0;
+        }
+        
+        .logo-text h1 {
+            font-size: 30px;
+            color: white;
+            margin: 0;
+        }
+        
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: white;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(6px);
+        }
+
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .user-badge-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .lang-btn {
+            display: none;
+        }
+        
+        .logout-btn {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            /* IMPORTANT */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #a00;
+            border: 1px solid white;
+            transform: scale(1.1);
+            /* THIS makes it bigger */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        /* MAIN CONTAINER */
+        
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            flex: 1;
+        }
+        /* SIDEBAR */
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, #1e5128 0%, #2d8a3f 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar ul li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+        
+        .sidebar ul li:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+        
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .nav-group:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            list-style: none;
+        }
+        
+        .nav-group-label::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-group[open] .nav-group-label {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        
+        .nav-submenu {
+            list-style: none;
+            padding: 0 0 10px;
+        }
+        
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+            transition: 0.3s;
+        }
+        
+        .nav-submenu li:hover {
+            padding-left: 62px;
+        }
+        
+        .nav-submenu a {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+        /* CONTENT */
+        
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 40px;
+        }
+        
+        .content h2 {
+            color: #1e5128;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .dashboard-hero {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 22px;
+            background: linear-gradient(135deg,
+            rgba(15, 61, 31, 0.92),
+            rgba(76, 175, 80, 0.78)),
+            url("{{ url_for('static', filename='images/smart-farming.jpg') }}") center/cover no-repeat;
+            color: white;
+            border-radius: 22px;
+            padding: 30px;
+            margin-bottom: 26px;
+            box-shadow: 0 18px 35px rgba(15, 61, 31, 0.18);
+        }
+
+        .dashboard-hero h2,
+        .dashboard-hero p,
+        .dashboard-hero strong {
+            color: white;
+        }
+
+        .dashboard-hero h2 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-hero p {
+            max-width: 640px;
+            margin-bottom: 20px;
+            opacity: 0.94;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.3s;
+        }
+
+        .hero-link:hover {
+            transform: scale(1.06);
+        }
+
+        .hero-side {
+            display: grid;
+            gap: 14px;
+            align-content: center;
+        }
+
+        .hero-side-card {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .hero-side-card span {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.84;
+        }
+
+        .chat-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
+            gap: 22px;
+            align-items: start;
+        }
+        /* CHAT CONTAINER */
+        
+        .chat-container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(46, 105, 56, 0.08);
+            display: flex;
+            flex-direction: column;
+            min-height: 620px;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 18px 18px 0 0;
+            text-align: center;
+        }
+        
+        .chat-header h3 {
+            font-size: 20px;
+        }
+        /* CHAT MESSAGES */
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        
+        .bot-message {
+            background: #e0e0e0;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .bot-message.bot-structured {
+            background: transparent;
+            padding: 0;
+            max-width: 92%;
+            white-space: normal;
+        }
+
+        .chat-card-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-card {
+            background: #fff;
+            border: 1px solid #dce9d9;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 10px rgba(30, 81, 40, 0.08);
+        }
+
+        .chat-card.dataset {
+            border-left: 4px solid #1e5128;
+        }
+
+        .chat-card.ai {
+            border-left: 4px solid #1565c0;
+        }
+
+        .chat-card.info {
+            border-left: 4px solid #f57c00;
+        }
+
+        .chat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .chat-card-header strong {
+            color: #1e5128;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .chat-card-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #e8f5e9;
+            color: #1e5128;
+            white-space: nowrap;
+        }
+
+        .chat-card.ai .chat-card-badge {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .chat-card.info .chat-card-badge {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .chat-card-body {
+            font-size: 14px;
+            line-height: 1.55;
+            color: #2f3e2f;
+            white-space: pre-wrap;
+        }
+
+        .chat-card-link {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e5128;
+            text-decoration: none;
+        }
+
+        .chat-card-link:hover {
+            text-decoration: underline;
+        }
+
+        .chat-meta {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #5b705e;
+        }
+
+        .chat-meta span {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .confidence-high {
+            color: #1e5128;
+            font-weight: 700;
+        }
+
+        .confidence-medium {
+            color: #1565c0;
+            font-weight: 700;
+        }
+
+        .confidence-low {
+            color: #e65100;
+            font-weight: 700;
+        }
+        
+        .typing {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        
+        .typing span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            animation: bounce 1.4s infinite;
+        }
+        
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        /* CHAT INPUT */
+        
+        .chat-input-section {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            border-top: 1px solid #ddd;
+            background: white;
+            border-radius: 0 0 18px 18px;
+        }
+        
+        .chat-input-section input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .chat-input-section input:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #1e5128 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .send-btn:active {
+            transform: translateY(0);
+        }
+        /* INFO SECTION */
+        
+        .info-section {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 24px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(46, 105, 56, 0.08);
+        }
+        
+        .info-section h3 {
+            color: #1e5128;
+            margin-bottom: 15px;
+        }
+        
+        .info-section p {
+            color: #666;
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+        
+        .faq-item {
+            background: #f9f9f9;
+            padding: 12px;
+            border-left: 3px solid #4caf50;
+            margin: 10px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .faq-item:hover {
+            background: #e8f5e9;
+        }
+        /* FOOTER */
+        
+        footer {
+            background:linear-gradient(155deg,
+            #1e5128f5 10%,
+            #2d8a40ba 100%),
+            url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                padding: 20px;
+            }
+            .dashboard-hero,
+            .chat-layout {
+                grid-template-columns: 1fr;
+            }
+            .chat-container {
+                min-height: 520px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                inset: 84px 0 0 0;
+            }
+            .sidebar-close {
+                display: block;
+            }
+            .content {
+                margin-left: 0;
+                padding: 15px;
+                width: 100%;
+                max-width: 100%;
+            }
+            header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .header-left,
+            .logo-section,
+            .logo-text {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+            .logo-section > div:last-child {
+                min-width: 0;
+            }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .logo-text h1 {
+                font-size: 20px;
+                line-height: 1.05;
+                word-break: break-word;
+            }
+            .header-controls {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .user-badge {
+                max-width: 100px;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .menu-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+            .message {
+                max-width: 95%;
+            }
+            .chat-container {
+                min-height: 440px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .logo-text h1 {
+                font-size: 18px;
+            }
+            .user-badge {
+                max-width: 82px;
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+            .logout-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">&#9776;</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div class="logo-text">
+                    <h1 id="logoTitle">THE GREAT CROP ESCAPE</h1>
+                </div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span>
+            <a href="/logout" class="logout-btn" id="logoutBtn">Logout</a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="main-container">
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+                <!-- CONTENT -->
+        <div class="content">
+            <section class="dashboard-hero">
+                <div>
+                    <h2 id="pageTitle">AI Agricultural Assistant</h2>
+                    <p>Ask farming questions, get quick guidance on crops, weather, market prices, and practical field decisions, all from one focused chat workspace.</p>
+                    <div class="hero-actions">
+                        <a href="/dashboard" class="hero-link">Open Dashboard</a>
+                        <a href="/market-price" class="hero-link">Market Price</a>
+                    </div>
+                </div>
+                <div class="hero-side">
+                    <div class="hero-side-card">
+                        <span>Smart Support</span>
+                        <strong>Use the assistant for crop planning, risk checks, and quick recommendations.</strong>
+                    </div>
+                    <div class="hero-side-card">
+                        <span>Fast Workflow</span>
+                        <strong>Jump from chat to dashboard tools without leaving the same farming workspace.</strong>
+                    </div>
+                </div>
+            </section>
+
+            <div class="chat-layout">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h3 id="chatTitle">Chat with Agricultural Expert</h3>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="bot-message">
+                            <p id="welcomeMsg">Welcome! I'm your AI Agricultural Assistant. Ask me about crops, market prices, weather, farming techniques, or any agricultural queries. I'm here to help.</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-section">
+                        <input type="text" id="chatInput" placeholder="Ask about crops, weather, market prices..." onkeypress="handleKeyPress(event)">
+                        <button class="send-btn" onclick="sendMessage()" id="sendBtn">Send</button>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3 id="infoTitle">Common Questions</h3>
+                    <p id="infoText">Click on any question below to get instant answers:</p>
+
+                    <div class="faq-item" onclick="askBot('What is the best crop for clay soil?')" id="faq1">
+                        Best crop for clay soil?
+                    </div>
+                    <div class="faq-item" onclick="askBot('What is paddy cultivation?')" id="faq2">
+                        Tell me about paddy cultivation
+                    </div>
+                    <div class="faq-item" onclick="askBot('How to reduce fertilizer cost?')" id="faq3">
+                        How to reduce fertilizer cost?
+                    </div>
+                    <div class="faq-item" onclick="askBot('What is drip irrigation?')" id="faq4">
+                        What is drip irrigation?
+                    </div>
+                    <div class="faq-item" onclick="askBot('How to control crop pests?')" id="faq5">
+                        How to control crop pests?
+                    </div>
+                    <div class="faq-item" onclick="askBot('Market price trends')" id="faq6">
+                        Current market price trends
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- FOOTER -->
+    <footer>
+        <p id="footerText">(c) 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p id="footerSubtext">Empowering farmers with smart technology</p>
+        <p id="footerSubtext">Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function askBot(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message to chat
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Show typing indicator
+            addMessage('<div class="typing"><span></span><span></span><span></span></div>', 'bot', true);
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.removeChild(chatMessages.lastChild);
+
+                if (!response.ok) {
+                    addBotChatResponse({
+                        response: data.error || 'Sorry, I could not process that right now.',
+                        intent: 'error',
+                        confidence: 'low',
+                        source: 'error',
+                        cards: [{
+                            type: 'info',
+                            title: 'Something went wrong',
+                            body: data.error || 'Sorry, I could not process that right now.',
+                            badge: 'Error'
+                        }]
+                    });
+                    return;
+                }
+
+                addBotChatResponse(data);
+            } catch (error) {
+                console.error(error);
+                const chatMessages = document.getElementById('chatMessages');
+                if (chatMessages.lastChild.innerHTML.includes('typing')) {
+                    chatMessages.removeChild(chatMessages.lastChild);
+                }
+                addBotChatResponse({
+                    response: 'Sorry, I encountered an error. Please try again.',
+                    intent: 'error',
+                    confidence: 'low',
+                    source: 'network',
+                    cards: [{
+                        type: 'info',
+                        title: 'Connection error',
+                        body: 'Sorry, I encountered an error. Please try again.',
+                        badge: 'Error'
+                    }]
+                });
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatCardBody(text) {
+            return escapeHtml(text).replace(/\n/g, '<br>');
+        }
+
+        function addBotChatResponse(data) {
+            const chatMessages = document.getElementById('chatMessages');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message bot-message bot-structured';
+
+            const cards = (data.cards && data.cards.length)
+                ? data.cards
+                : [{
+                    type: 'info',
+                    title: 'Assistant',
+                    body: data.response || 'No response available.',
+                    badge: 'Reply'
+                }];
+
+            const stack = document.createElement('div');
+            stack.className = 'chat-card-stack';
+
+            cards.forEach(card => {
+                const article = document.createElement('article');
+                const cardType = ['dataset', 'ai', 'info'].includes(card.type) ? card.type : 'info';
+                article.className = `chat-card ${cardType}`;
+
+                const linkHtml = card.link
+                    ? `<a class="chat-card-link" href="${escapeHtml(card.link)}">${escapeHtml(card.link_label || 'Open page')}</a>`
+                    : '';
+
+                article.innerHTML = `
+                    <div class="chat-card-header">
+                        <strong>${escapeHtml(card.title || 'Answer')}</strong>
+                        <span class="chat-card-badge">${escapeHtml(card.badge || 'Assistant')}</span>
+                    </div>
+                    <div class="chat-card-body">${formatCardBody(card.body)}</div>
+                    ${linkHtml}
+                `;
+                stack.appendChild(article);
+            });
+
+            const confidence = (data.confidence || 'medium').toLowerCase();
+            const meta = document.createElement('div');
+            meta.className = 'chat-meta';
+            meta.innerHTML = `
+                <span>Intent: <strong>${escapeHtml(data.intent || 'general')}</strong></span>
+                <span>Confidence: <span class="confidence-${escapeHtml(confidence)}">${escapeHtml(confidence)}</span></span>
+                <span>Source: ${escapeHtml(data.source || '-')}</span>
+            `;
+
+            wrapper.appendChild(stack);
+            wrapper.appendChild(meta);
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addMessage(text, sender, allowHtml = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            if (allowHtml) {
+                messageDiv.innerHTML = text;
+            } else {
+                if (sender === 'bot') {
+                    const escaped = String(text)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                    const withLinks = escaped.replace(
+                        /(https?:\/\/[^\s]+)/g,
+                        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+                    );
+                    messageDiv.innerHTML = withLinks;
+                } else {
+                    messageDiv.textContent = text;
+                }
+            }
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>
+
+

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Crop Escape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Libertinus Sans", sans-serif;
+            background: linear-gradient(rgba(244, 249, 242, 0.9), rgba(244, 249, 242, 0.84)),
+                url("{{ url_for('static', filename='images/smart-farming.jpg') }}") center/cover fixed;
+            color: #183b1f;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 84px;
+            overflow-x: hidden;
+        }
+        header {
+            background: linear-gradient(155deg, #1e5128f5 10%, #2d8a40ba 100%),
+                url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: #fff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        .header-left, .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            background: url("{{ url_for('static', filename='images/logo_s.jpeg') }}") center/cover no-repeat;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+            color: transparent;
+            font-size: 0;
+        }
+        .logo-text h1 { font-size: 30px; color: #fff; }
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            font-weight: 700;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(6px);
+        }
+
+        .user-badge i {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .user-badge-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .logout-btn {
+            background: #d32f2f;
+            color: #fff;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 84px);
+            flex: 1;
+        }
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(90deg, #1e5128 0%, #2d8a3f 100%);
+            color: #fff;
+            padding: 20px 0;
+            position: fixed;
+            height: calc(100vh - 84px);
+            overflow-y: auto;
+            top: 84px;
+        }
+        .sidebar-close {
+            display: none;
+            margin: 12px 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+        }
+        .sidebar-overlay.active { display: block; }
+        .sidebar ul { list-style: none; }
+        .sidebar ul li {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .sidebar ul li:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+        .sidebar ul li a {
+            color: #fff;
+            text-decoration: none;
+            display: block;
+            font-weight: 500;
+        }
+        .nav-group { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+        .nav-group:hover { background: rgba(255, 255, 255, 0.08); }
+        .nav-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px 10px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            list-style: none;
+        }
+        .nav-group-label::-webkit-details-marker { display: none; }
+        .nav-group[open] .nav-group-label { background: rgba(255, 255, 255, 0.06); }
+        .nav-submenu { list-style: none; padding: 0 0 10px; }
+        .nav-submenu li {
+            padding: 10px 20px 10px 52px;
+            border-bottom: none;
+            transition: 0.3s;
+        }
+        .nav-submenu li:hover { padding-left: 62px; }
+        .nav-submenu a { font-size: 15px; opacity: 0.95; }
+        .content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 36px;
+        }
+        .hero {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+            background: linear-gradient(135deg, rgba(15, 61, 31, 0.92), rgba(76, 175, 80, 0.76)),
+                url("{{ url_for('static', filename='images/smart-farming.jpg') }}") center/cover no-repeat;
+            color: #fff;
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 26px;
+            box-shadow: 0 18px 35px rgba(15, 61, 31, 0.18);
+        }
+        .hero h2, .hero p, .hero strong { color: #fff; }
+        .hero h2 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+        .hero p {
+            line-height: 1.6;
+            opacity: 0.94;
+            margin-bottom: 16px;
+        }
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pill {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 700;
+        }
+        .hero-side {
+            display: grid;
+            gap: 14px;
+            align-content: center;
+        }
+        .hero-box {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 18px;
+        }
+        .hero-box span {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.84;
+        }
+        .stack {
+            display: block;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            border: 1px solid rgba(46, 105, 56, 0.08);
+            margin-bottom: 20px;
+        }
+        .card h3 {
+            font-size: 26px;
+            color: #123f1f;
+            margin-bottom: 10px;
+        }
+        .card p {
+            color: #5a6f60;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .stat {
+            background: #f6faf4;
+            border: 1px solid #dce9d9;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .stat span {
+            display: block;
+            color: #5b6f61;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .stat strong {
+            color: #184423;
+            font-size: 22px;
+        }
+        .list {
+            display: grid;
+            gap: 12px;
+        }
+        .item, .summary-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #f7fbf6;
+            border: 1px solid #e2ece0;
+        }
+        .item strong { color: #174423; }
+        .muted {
+            color: #6a7d6e;
+            font-size: 14px;
+        }
+        .empty {
+            padding: 16px;
+            border-radius: 14px;
+            background: #f8fbf7;
+            border: 1px dashed #cfe0cc;
+            color: #5d7462;
+        }
+        .estimator-form {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr auto;
+            gap: 14px;
+            align-items: end;
+            margin-bottom: 18px;
+        }
+        .field-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #184423;
+            font-weight: 700;
+        }
+        .field-group select,
+        .field-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid #cfe0cc;
+            background: #fff;
+            color: #183b1f;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .check-btn {
+            border: none;
+            background: linear-gradient(135deg, #246c31, #4caf50);
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+        .check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(36, 108, 49, 0.2);
+            filter: brightness(1.03);
+        }
+        footer {
+            background: linear-gradient(155deg, #1e5128f5 10%, #2d8a40ba 100%),
+                url("{{ url_for('static', filename='images/nav_image.png') }}") center/cover no-repeat;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1002;
+        }
+        @media (max-width: 900px) {
+            .hero, .stats { grid-template-columns: 1fr; }
+            .estimator-form { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 200px; }
+            .content { margin-left: 200px; padding: 20px; }
+        }
+        @media (max-width: 600px) {
+            .menu-toggle { display: block; }
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 84px;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+                height: calc(100vh - 84px);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-overlay { inset: 84px 0 0 0; }
+            .sidebar-close { display: block; }
+            .content {
+                margin-left: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+            header { padding: 12px 14px; gap: 10px; }
+            .header-left, .logo-section, .logo-text {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+            .logo-section > div:last-child { min-width: 0; }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .logo-text h1 {
+                font-size: 20px;
+                line-height: 1.05;
+                word-break: break-word;
+            }
+            .header-controls { gap: 8px; flex-shrink: 0; }
+            .user-badge {
+                max-width: 100px;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .menu-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+            .hero h2 { font-size: 28px; }
+        }
+        @media (max-width: 420px) {
+            .logo-text h1 { font-size: 18px; }
+            .user-badge {
+                max-width: 82px;
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+            .logout-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <div class="logo-section">
+                <div class="logo-img"></div>
+                <div class="logo-text"><h1>THE GREAT CROP ESCAPE</h1></div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span class="user-badge"><i class="fas fa-user"></i><span class="user-badge-name">{{ current_user.name if current_user else 'User' }}</span></span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-close" onclick="closeMenu()">Close</button>
+            <ul class="nav-menu">
+                <li><a href="/home" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a></li>
+                <details class="nav-group" open>
+                    <summary class="nav-group-label"><i class="fas fa-chart-bar"></i> Farm Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/dashboard" onclick="closeMenu()">My Dashboard</a></li>
+                        <li><a href="/dashboard-insights" onclick="closeMenu()">Crop Highlight</a></li>
+                    </ul>
+                </details>
+                <details class="nav-group">
+                    <summary class="nav-group-label"><i class="fas fa-seedling"></i> Crop Details</summary>
+                    <ul class="nav-submenu">
+                        <li><a href="/crop-variety" onclick="closeMenu()">Crop Variety</a></li>
+                        <li><a href="/inter-crops" onclick="closeMenu()">Inter Crops</a></li>
+                    </ul>
+                </details>
+                <li><a href="/weather" onclick="closeMenu()"><i class="fas fa-cloud"></i> Weather</a></li>
+                <li><a href="/market-price" onclick="closeMenu()"><i class="fas fa-money-bill"></i> Market Price</a></li>
+                <li><a href="/information-hub" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information Hub</a></li>
+                <li><a href="/chat-bot" onclick="closeMenu()"><i class="fas fa-robot"></i> Chat Bot</a></li>
+                <li><a href="/personal-details" onclick="closeMenu()"><i class="fas fa-user"></i> Personal Details</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <section class="hero">
+                <div>
+                    <h2>Crop Revenue & Opportunity Highlights</h2>
+                    <p>Review the most useful decision cards for your farm setup. This page helps you estimate expected revenue for a selected crop and discover higher-value alternatives from your district market data.</p>
+                    <div class="pill-row">
+                        <span class="pill" id="heroDistrictPill">District: {{ current_user.district or current_user.location or 'Not Set' if current_user else 'Not Set' }}</span>
+                        <span class="pill" id="heroSoilPill">Soil: {{ current_user.soil_type or 'Not Set' if current_user else 'Not Set' }}</span>
+                        <span class="pill" id="heroSeasonPill">Season: {{ current_user.season or 'Auto Detect' if current_user else 'Auto Detect' }}</span>
+                    </div>
+                </div>
+                <div class="hero-side">
+                    <div class="hero-box">
+                        <span>Focus</span>
+                        <strong>Revenue checks for selected crops and better-selling alternatives for your district.</strong>
+                    </div>
+                    <div class="hero-box">
+                        <span>Inputs</span>
+                        <strong>Saved district, soil type, season, farm size, crop variety data, and district market prices.</strong>
+                    </div>
+                </div>
+            </section>
+
+            <div class="stack">
+                <section class="card">
+                    <h3>Revenue Estimator</h3>
+                    <p>Select a crop from your crop variety data, adjust the farm area if needed, and check the expected revenue using the district market dataset.</p>
+                    <div class="estimator-form">
+                        <div class="field-group">
+                            <label for="revenueCropSelect">Crop Name</label>
+                            <select id="revenueCropSelect">
+                                <option value="">Select crop</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="revenueAreaInput">Farm Area (ha)</label>
+                            <input type="number" id="revenueAreaInput" min="0" step="0.01" placeholder="Enter area in hectares">
+                        </div>
+                        <button class="check-btn" id="checkRevenueBtn" type="button">Check Revenue</button>
+                    </div>
+                    <div class="stats">
+                        <div class="stat"><span>Estimated Crop</span><strong id="revenueCrop">-</strong></div>
+                        <div class="stat"><span>Farm Area</span><strong id="revenueArea">-</strong></div>
+                        <div class="stat"><span>Estimated Revenue</span><strong id="revenueValue">-</strong></div>
+                    </div>
+                    <div class="summary-item" id="revenueSummary">Estimating your revenue opportunity...</div>
+                </section>
+
+                <section class="card">
+                    <h3>Top Profitable Alternatives</h3>
+                    <p>High-price crops from your district that could be useful alternatives to your current saved crop choices.</p>
+                    <div class="list" id="alternativesList"><div class="empty">Loading alternative crop ideas...</div></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 The Great Crop Escape | All Rights Reserved</p>
+        <p>Empowering farmers with smart technology</p>
+        <p>Email: support@agriinsights.com | Phone: +91 98765 43210</p>
+    </footer>
+
+    <script>
+        const initialProfile = {
+            district: "{{ current_user.district or current_user.location or '' if current_user else '' }}",
+            location: "{{ current_user.location or '' if current_user else '' }}",
+            soil_type: "{{ current_user.soil_type or '' if current_user else '' }}",
+            season: "{{ current_user.season or '' if current_user else '' }}",
+            farm_size: {{ current_user.farm_size if current_user and current_user.farm_size is not none else 'null' }},
+            farm_size_unit: "{{ current_user.farm_size_unit or 'acres' if current_user else 'acres' }}",
+            preferred_crops: "{{ current_user.preferred_crops or '' if current_user else '' }}"
+        };
+        let revenueCandidates = [];
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+
+        const normalize = (value) => (value || '').toString().trim().toLowerCase();
+        const cleanCropName = (value) => (value || '').toString().trim().split('(')[0].trim();
+        const parsePrice = (value) => {
+            const number = Number((value || '').toString().replace(/[^0-9.]/g, ''));
+            return Number.isFinite(number) ? number : 0;
+        };
+        const parseYieldTons = (value) => {
+            const number = parseFloat((value || '').toString());
+            return Number.isFinite(number) ? number : 3.5;
+        };
+        const average = (list) => list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : 0;
+        const latestPrice = (row) => parsePrice((row.timeline || []).slice(-1)[0]?.price || 0);
+        const averagePrice = (row) => average((row.timeline || []).map((item) => parsePrice(item.price)).filter(Boolean));
+
+        function currentSeasonName() {
+            const month = new Date().getMonth() + 1;
+            if (month >= 6 && month <= 10) return 'Kharif';
+            if (month >= 11 || month <= 3) return 'Rabi';
+            return 'Summer';
+        }
+
+        function hectaresFromProfile(profile) {
+            const size = Number(profile.farm_size || 0);
+            if (!Number.isFinite(size) || size <= 0) return 0;
+            return normalize(profile.farm_size_unit) === 'acres' ? size * 0.404686 : size;
+        }
+
+        function preferredCropNames(savedCrops, profile) {
+            const fromSaved = savedCrops.map((crop) => cleanCropName(crop.crop_variety)).filter(Boolean);
+            const fromProfile = (profile.preferred_crops || '').split(',').map(cleanCropName).filter(Boolean);
+            return [...new Set([...fromSaved, ...fromProfile])];
+        }
+
+        function buildRevenueCropOptions(candidates, varietyRows) {
+            const districtVarietyNames = varietyRows
+                .map((item) => cleanCropName(item.market_crop_name || item.variety || item.crop_name))
+                .filter(Boolean);
+            const candidateNames = candidates.map((item) => cleanCropName(item.crop)).filter(Boolean);
+            return [...new Set([...districtVarietyNames, ...candidateNames])].sort((a, b) => a.localeCompare(b));
+        }
+
+        function buildCandidateRows(profile, marketRows, varietyRows, savedCrops) {
+            const season = profile.season || currentSeasonName();
+            const soil = normalize(profile.soil_type);
+            const savedSet = new Set(preferredCropNames(savedCrops, profile).map(normalize));
+            const varietyByCrop = new Map();
+
+            varietyRows.forEach((item) => {
+                const cropName = cleanCropName(item.market_crop_name || item.variety || item.crop_name);
+                if (!cropName) return;
+                if (!varietyByCrop.has(cropName)) varietyByCrop.set(cropName, []);
+                varietyByCrop.get(cropName).push(item);
+            });
+
+            return marketRows.map((row) => {
+                const crop = cleanCropName(row.crop_name);
+                const matches = varietyByCrop.get(crop) || [];
+                const soilMatch = matches.some((item) => normalize(item.soil_type).includes(soil) || soil.includes(normalize(item.soil_type)));
+                const seasonMatch = matches.some((item) => normalize(item.season).includes(normalize(season)));
+                const avgYield = parseYieldTons((matches[0] || {}).avg_yield);
+                const latest = latestPrice(row);
+                const avgValue = averagePrice(row);
+
+                return {
+                    crop,
+                    latest,
+                    avg: avgValue,
+                    avgYield,
+                    soilMatch,
+                    seasonMatch,
+                    savedMatch: savedSet.has(normalize(crop))
+                };
+            }).filter((item) => item.crop && item.latest > 0);
+        }
+
+        function populateRevenueEstimator(candidates, varietyRows, savedCrops, profile) {
+            revenueCandidates = candidates;
+
+            const select = document.getElementById('revenueCropSelect');
+            const areaInput = document.getElementById('revenueAreaInput');
+            const cropOptions = buildRevenueCropOptions(candidates, varietyRows);
+            const preferred = preferredCropNames(savedCrops, profile).map(normalize);
+            const defaultCandidate = candidates.find((item) => preferred.includes(normalize(item.crop))) || [...candidates].sort((a, b) => b.latest - a.latest)[0];
+            const defaultArea = hectaresFromProfile(profile);
+
+            select.innerHTML = '<option value="">Select crop</option>' + cropOptions.map((crop) => `<option value="${crop}">${crop}</option>`).join('');
+            if (defaultCandidate) {
+                select.value = defaultCandidate.crop;
+            }
+            areaInput.value = defaultArea > 0 ? defaultArea.toFixed(2) : '';
+
+            document.getElementById('revenueCrop').textContent = defaultCandidate ? defaultCandidate.crop : '-';
+            document.getElementById('revenueArea').textContent = defaultArea > 0 ? `${defaultArea.toFixed(2)} ha` : 'Add farm size';
+            document.getElementById('revenueValue').textContent = '-';
+            document.getElementById('revenueSummary').textContent = 'Select a crop, adjust the farm area if needed, and click Check Revenue.';
+        }
+
+        function checkRevenueEstimate() {
+            const selectedCrop = cleanCropName(document.getElementById('revenueCropSelect').value);
+            const areaValue = Number(document.getElementById('revenueAreaInput').value || 0);
+            const chosen = revenueCandidates.find((item) => normalize(item.crop) === normalize(selectedCrop));
+
+            document.getElementById('revenueCrop').textContent = selectedCrop || '-';
+            document.getElementById('revenueArea').textContent = areaValue > 0 ? `${areaValue.toFixed(2)} ha` : 'Add farm size';
+
+            if (!selectedCrop) {
+                document.getElementById('revenueValue').textContent = '-';
+                document.getElementById('revenueSummary').textContent = 'Choose a crop from the list to calculate revenue.';
+                return;
+            }
+
+            if (!Number.isFinite(areaValue) || areaValue <= 0) {
+                document.getElementById('revenueValue').textContent = '-';
+                document.getElementById('revenueSummary').textContent = 'Enter a valid farm area in hectares to calculate revenue.';
+                return;
+            }
+
+            if (!chosen) {
+                document.getElementById('revenueValue').textContent = '-';
+                document.getElementById('revenueSummary').textContent = `No matching district market price was found for ${selectedCrop} in your current dataset.`;
+                return;
+            }
+
+            const revenue = chosen.latest * chosen.avgYield * 1000 * areaValue;
+            document.getElementById('revenueValue').textContent = revenue > 0 ? `Rs ${revenue.toFixed(0)}` : '-';
+            document.getElementById('revenueSummary').textContent =
+                `Calculated using ${chosen.avgYield.toFixed(1)} tons/ha average yield and latest district price of Rs ${chosen.latest.toFixed(2)} per kg for ${selectedCrop}. This is a planning estimate, not a guaranteed sale outcome.`;
+        }
+
+        function renderAlternatives(candidates, savedCrops, profile) {
+            const preferred = new Set(preferredCropNames(savedCrops, profile).map(normalize));
+            const alternatives = candidates
+                .filter((item) => !preferred.has(normalize(item.crop)))
+                .sort((a, b) => b.latest - a.latest)
+                .slice(0, 3);
+
+            document.getElementById('alternativesList').innerHTML = alternatives.length
+                ? alternatives.map((item) => `
+                    <div class="item">
+                        <div>
+                            <strong>${item.crop}</strong>
+                            <div class="muted">Average Rs ${item.avg.toFixed(2)} | Latest Rs ${item.latest.toFixed(2)}</div>
+                        </div>
+                        <div class="muted">${item.soilMatch ? 'Soil match' : 'District price lead'}${item.seasonMatch ? ' | Season fit' : ''}</div>
+                    </div>
+                `).join('')
+                : '<div class="empty">No alternative crops were found beyond your current crop preferences.</div>';
+        }
+
+        async function loadDashboardInsights() {
+            const [marketRes, varietyRes, savedRes, profileRes] = await Promise.all([
+                fetch("{{ url_for('static', filename='data/crop_market_dataset.json') }}"),
+                fetch("{{ url_for('static', filename='data/crop_variety_data.json') }}"),
+                fetch('/api/crops'),
+                fetch('/api/current-user')
+            ]);
+
+            const marketData = await marketRes.json();
+            const varietyData = await varietyRes.json();
+            const saved = savedRes.ok ? await savedRes.json() : { crops: [] };
+            const liveProfile = profileRes.ok ? await profileRes.json() : initialProfile;
+            const profile = { ...initialProfile, ...liveProfile };
+            const district = normalize(profile.district || profile.location);
+
+            document.getElementById('heroDistrictPill').textContent = `District: ${profile.district || profile.location || 'Not Set'}`;
+            document.getElementById('heroSoilPill').textContent = `Soil: ${profile.soil_type || 'Not Set'}`;
+            document.getElementById('heroSeasonPill').textContent = `Season: ${profile.season || currentSeasonName()}`;
+
+            const marketRows = (marketData.market_prices || []).filter((item) => normalize(item.district_name) === district);
+            const varietyRows = (Array.isArray(varietyData) ? varietyData : []).filter((item) => normalize(item.district_name) === district);
+            const candidates = buildCandidateRows(profile, marketRows, varietyRows, saved.crops || []);
+
+            populateRevenueEstimator(candidates, varietyRows, saved.crops || [], profile);
+            renderAlternatives(candidates, saved.crops || [], profile);
+        }
+
+        window.addEventListener('load', () => {
+            document.getElementById('checkRevenueBtn').addEventListener('click', checkRevenueEstimate);
+            loadDashboardInsights().catch(() => {
+                document.getElementById('revenueSummary').textContent = 'Revenue estimate is unavailable until district data loads successfully.';
+                document.getElementById('alternativesList').innerHTML = '<div class="empty">Unable to load profitable alternatives right now.</div>';
+            });
+        });
+    </script>
+</body>
+</html>
